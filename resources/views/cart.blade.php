@@ -62,11 +62,11 @@
                                                         <table>
                                                             <tr>
                                                                 <td class="td-title-1">Cart Subtotal</td>
-                                                                <td class="td-title-2">$155.00</td>
+                                                                <td class="td-title-2" id="cart-subtotal">0.00 DHs</td>
                                                             </tr>
                                                             <tr>
                                                                 <td class="td-title-1">Shipping and Handing</td>
-                                                                <td class="td-title-2">$15.00</td>
+                                                                <td class="td-title-2" id="cart-shipping">0.00 DHs</td>
                                                             </tr>
                                                             <tr>
                                                                 <td class="td-title-1">Vat</td>
@@ -74,7 +74,7 @@
                                                             </tr>
                                                             <tr>
                                                                 <td class="order-total">Order Total</td>
-                                                                <td class="order-total-price">$170.00</td>
+                                                                <td class="order-total-price" id="cart-total">0.00 DHs</td>
                                                             </tr>
                                                         </table>
                                                     </div>
@@ -148,7 +148,7 @@ $(document).ready(function() {
                                         '<div class="inc qtybutton"><button onclick="incQuantity('+ product.id +')">+</button></div>' +
                                     '</div>' +
                                 '</td>' +
-                                '<td class="product-subtotal">$1020.00</td>' +
+                                '<td class="product-subtotal"></td>' +
                                 '<td class="product-remove">' +
                                     '<a href="#"><i class="zmdi zmdi-close"></i></a>' +
                                 '</td>' +
@@ -156,8 +156,30 @@ $(document).ready(function() {
 
         productContainer.append(productItem);
     });
+
+    updateTotals();
 }
 });
+
+// Line totals and order summary are computed from the rows currently displayed.
+function updateTotals() {
+    var subtotal = 0;
+
+    $('#product-container tr').each(function () {
+        var price = parseFloat($(this).find('.product-price').text()) || 0;
+        var quantity = parseInt($(this).find('.cart-plus-minus-box').val(), 10) || 0;
+        var line = price * quantity;
+
+        $(this).find('.product-subtotal').text(line.toFixed(2) + ' DHs');
+        subtotal += line;
+    });
+
+    var shipping = subtotal > 0 ? 15 : 0;
+
+    $('#cart-subtotal').text(subtotal.toFixed(2) + ' DHs');
+    $('#cart-shipping').text(shipping.toFixed(2) + ' DHs');
+    $('#cart-total').text((subtotal + shipping).toFixed(2) + ' DHs');
+}
 
 
 // Function to update product quantity in the database via AJAX
@@ -174,6 +196,7 @@ function incQuantity(productId) {
             var $input = $('.cart-plus-minus-box[data-product-id="' + productId + '"]');
             var newValue = parseInt($input.val()) + 1;
             $input.val(newValue);
+            updateTotals();
         }, 
         error: function(error) { 
             console.error('Error updating product quantity:', error);
