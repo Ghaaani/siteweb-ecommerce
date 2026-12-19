@@ -38,10 +38,10 @@ class AdminLoginController extends Controller
 
         $user = Auth::user();
 
-        // Attach any guest orders that were placed with the same email address.
-        checkout::whereNull('user_id')
+        // Claim only guest orders placed in this session with the same email address.
+        checkout::forShopper()->whereNull('user_id')
             ->where('email', $user->email)
-            ->update(['user_id' => $user->id]);
+            ->update(['user_id' => $user->id, 'cart_key' => null]);
 
         if ($user->isAdmin()) {
             return redirect()->intended('/products');

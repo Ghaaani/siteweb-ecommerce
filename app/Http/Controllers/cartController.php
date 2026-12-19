@@ -62,6 +62,7 @@ class cartController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Product added to cart',
+            'products' => $product,
             'cart' => cart_item::all(),
         ]);
     }
@@ -121,15 +122,9 @@ class cartController extends Controller
             return response()->json(['success' => false, 'message' => 'Cart item not found'], 404);
         }
 
-        $quantity = (int) $request->input('quantity', $item->quantity);
-        $quantity = max(1, $quantity);
-
-        if ($quantity <= 0) {
-            $item->delete();
-        } else {
-            $item->quantity = $quantity;
-            $item->save();
-        }
+        $validated = $request->validate(['quantity' => 'required|integer|min:1']);
+        $item->quantity = (int) $validated['quantity'];
+        $item->save();
 
         return response()->json([
             'success' => true,
@@ -162,9 +157,13 @@ class cartController extends Controller
     // ------------------------------------------------------------------
     // Helper: totals for the whole cart
     // ------------------------------------------------------------------
-    public static function cartTotal()
+    public static function cartTotal(bool $lock = false)
     {
-        $items = cart_item::all();
+        $query = cart_item::query();
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+        $items = $query->get();
         $subtotal = 0;
         foreach ($items as $item) {
             $subtotal += ((float) $item->prix) * ((int) $item->quantity);
