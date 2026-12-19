@@ -1,7 +1,7 @@
 @extends('client.layouts.app')
 
 @section('title', 'Checkout')
-@section('meta', 'Secure checkout — pay by credit or debit card or with PayPal.')
+@section('meta', 'Review your order and choose a payment method.')
 
 @section('content')
 
@@ -94,40 +94,10 @@
                                                     </h3>
                                                     <div id="card-payment" class="panel-collapse collapse show" data-bs-parent="#accordion">
                                                         <div class="payment-content">
-                                                            <p>Pay securely with your credit or debit card. All transactions are encrypted.</p>
-
                                                             @if(config('services.stripe.publishable'))
                                                                 <div id="payment-element" class="mb-20"></div>
                                                             @else
-                                                                <div id="demo-card-fields" class="mb-20">
-                                                                    <div class="ecom-field">
-                                                                        <label for="card-number">Card number</label>
-                                                                        <input type="text" id="card-number" autocomplete="cc-number" inputmode="numeric" spellcheck="false" placeholder="4242 4242 4242 4242">
-                                                                        <p class="ecom-field-error" id="card-number-error" hidden>Enter the 16-digit number on the card — in test mode use 4242 4242 4242 4242.</p>
-                                                                    </div>
-                                                                    <div class="row mt-2">
-                                                                        <div class="col-sm-6 col-xs-12">
-                                                                            <div class="ecom-field">
-                                                                                <label for="card-expiry">Expiry date</label>
-                                                                                <input type="text" id="card-expiry" autocomplete="cc-exp" inputmode="numeric" spellcheck="false" placeholder="12 / 28">
-                                                                                <p class="ecom-field-error" id="card-expiry-error" hidden>Use a future date in MM / YY format.</p>
-                                                                            </div>
-                                                                        </div>
-                                                                        <div class="col-sm-6 col-xs-12">
-                                                                            <div class="ecom-field">
-                                                                                <label for="card-cvc">CVC</label>
-                                                                                <input type="text" id="card-cvc" autocomplete="cc-csc" inputmode="numeric" spellcheck="false" placeholder="123">
-                                                                                <p class="ecom-field-error" id="card-cvc-error" hidden>The 3-digit code on the back of the card.</p>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="ecom-field">
-                                                                        <label for="card-name">Name on card</label>
-                                                                        <input type="text" id="card-name" autocomplete="cc-name" spellcheck="false" placeholder="As printed on the card">
-                                                                        <p class="ecom-field-error" id="card-name-error" hidden>Enter the name printed on the card.</p>
-                                                                    </div>
-                                                                    <p class="mt-10"><small>Test mode: use 4242 4242 4242 4242 with any future expiry date.</small></p>
-                                                                </div>
+                                                                <p role="note">Demo checkout. Placing this order simulates payment. No card details are needed and no money will move.</p>
                                                             @endif
 
                                                             <div id="card-errors" class="mt-10" role="alert" aria-live="assertive"></div>
@@ -142,7 +112,11 @@
                                                     </h3>
                                                     <div id="paypal-payment" class="panel-collapse collapse" data-bs-parent="#accordion">
                                                         <div class="payment-content">
-                                                            <p>Pay via PayPal; you can pay with your credit card if you don't have a PayPal account.</p>
+                                                            @if(config('services.paypal.client_id'))
+                                                                <p>Continue to PayPal to review the payment.</p>
+                                                            @else
+                                                                <p role="note">Demo checkout. This simulates PayPal approval without a charge.</p>
+                                                            @endif
                                                             <ul class="payent-type mt-10">
                                                                 <li><img src="{{ asset('client/img/payment/1.png') }}" alt="Visa accepted" width="45" height="30"></li>
                                                                 <li><img src="{{ asset('client/img/payment/2.png') }}" alt="Mastercard accepted" width="45" height="30"></li>
@@ -318,7 +292,7 @@
                     if (response.payment_intent_client_secret && stripe) {
                         confirmCardPayment(response.payment_intent_client_secret);
                     } else {
-                        simulateCardPayment();
+                        checkPaymentAndRedirect(checkoutId);
                     }
                 },
                 error: function (xhr) {
@@ -345,7 +319,7 @@
 
         function confirmCardPayment(clientSecret) {
             if (!stripe) {
-                simulateCardPayment();
+                checkPaymentAndRedirect(checkoutId);
                 return;
             }
 
@@ -375,57 +349,12 @@
                         setMessage(result.error.message + ' — update the details and press Place order again.', 'error');
                         return;
                     }
-                    markPaidAndRedirect(checkoutId);
+                    checkPaymentAndRedirect(checkoutId);
                 });
             });
         }
 
-        function simulateCardPayment() {
-            var number = ($('#card-number').val() || '').replace(/\s/g, '');
-            var expiry = ($('#card-expiry').val() || '').trim();
-            var cvc = ($('#card-cvc').val() || '').trim();
-            var name = ($('#card-name').val() || '').trim();
-
-            var demoErrors = [];
-            if (number.length < 12) {
-                fieldError('card-number', true);
-                demoErrors.push('card-number');
-            } else { fieldError('card-number', false); }
-            if (!/^\s*\d{1,2}\s*\/\s*\d{2,4}\s*$/.test(expiry) || expired(expiry)) {
-                fieldError('card-expiry', true);
-                demoErrors.push('card-expiry');
-            } else { fieldError('card-expiry', false); }
-            if (cvc.length < 3) {
-                fieldError('card-cvc', true);
-                demoErrors.push('card-cvc');
-            } else { fieldError('card-cvc', false); }
-            if (!name) {
-                fieldError('card-name', true);
-                demoErrors.push('card-name');
-            } else { fieldError('card-name', false); }
-
-            if (demoErrors.length) {
-                setLoading(false);
-                document.getElementById(demoErrors[0]).focus();
-                setMessage('Complete the card details to finish your order — in test mode use 4242 4242 4242 4242 with a future expiry.', 'error');
-                return;
-            }
-
-            setTimeout(function () {
-                markPaidAndRedirect(checkoutId);
-            }, 900);
-        }
-
-        function expired(expiry) {
-            var match = expiry.match(/^(\d{1,2})\s*\/\s*(\d{2,4})$/);
-            if (!match) { return true; }
-            var month = parseInt(match[1], 10);
-            var year = parseInt(match[2].length === 2 ? '20' + match[2] : match[2], 10);
-            if (month < 1 || month > 12) { return true; }
-            return new Date(year, month, 0, 23, 59, 59) < new Date();
-        }
-
-        function markPaidAndRedirect(id) {
+        function checkPaymentAndRedirect(id) {
             $.ajax({
                 url: '/checkout/' + id + '/paid',
                 type: 'POST',
@@ -435,7 +364,7 @@
                     window.location.href = '/checkout/success/' + id;
                 },
                 error: function () {
-                    window.location.href = '/checkout/success/' + id;
+                    setMessage('Payment is unconfirmed. Keep order #' + id + ' for your records.', 'error');
                 }
             });
         }

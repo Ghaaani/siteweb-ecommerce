@@ -60,11 +60,10 @@ Route::resource('/checkout', checkoutController::class)->only('index');
 
 Route::get('/index', [indexController::class, 'index']);
 Route::get('/shop', [shopController::class, 'index']);
-Route::get('/cart', [cartController::class, 'index']);
 
 // Cart actions (AJAX; state changes are POSTs)
 Route::get('get-products-by-category/{categoryId}', [shopController::class, 'getProductsByCategory']);
-Route::post('insert-Poduct/{productId}', [shopController::class, 'inserProduct']);
+Route::post('insert-Poduct/{productId}', [cartController::class, 'store']);
 Route::post('remove-product/{id}', [cartController::class, 'destroy']);
 Route::post('/inc-quantity/{pId}', [cartController::class, 'incQuantity']);
 Route::post('/dec-quantity/{pId}', [cartController::class, 'decQuantity']);
@@ -73,10 +72,10 @@ Route::post('/update-product-quantity/{id}', [cartController::class, 'updateQuan
 // Checkout flow
 Route::post('/checkout', [checkoutController::class, 'store'])->name('checkout.store');
 Route::get('/checkout/{id}/payment', [checkoutController::class, 'payment'])->whereNumber('id')->name('checkout.payment');
-Route::post('/checkout/{id}/payment/card', [checkoutController::class, 'createCardPayment'])->whereNumber('id')->name('checkout.card');
-Route::post('/checkout/{id}/payment/paypal', [checkoutController::class, 'createPaypalOrder'])->whereNumber('id')->name('checkout.paypal');
+Route::post('/checkout/{id}/payment/card', [checkoutController::class, 'cardForOrder'])->whereNumber('id')->name('checkout.card');
+Route::post('/checkout/{id}/payment/paypal', [checkoutController::class, 'paypalForOrder'])->whereNumber('id')->name('checkout.paypal');
 Route::get('/checkout/success/{id}', [checkoutController::class, 'success'])->whereNumber('id')->name('checkout.success');
-Route::post('/checkout/{id}/paid', [checkoutController::class, 'markPaid'])->whereNumber('id')->name('checkout.paid');
+Route::post('/checkout/{id}/paid', [checkoutController::class, 'paymentStatus'])->whereNumber('id')->name('checkout.paid');
 Route::get('/paypal/return', [checkoutController::class, 'paypalReturn'])->name('paypal.return');
 
 // Wishlist

@@ -81,32 +81,4 @@ class shopController extends Controller
 
         return response()->json(['products' => $products]);
     }
-
-    public function inserProduct($product_id)
-    {
-
-        $product = Product::find($product_id);
-
-        if ($product) {
-
-            $existingCartItem = Cart_Item::where('product_id', $product->id)->first();
-
-        if ($existingCartItem) {
-            $existingCartItem->quantity++;
-            $existingCartItem->prix = $product->price;
-            $existingCartItem->save();
-        } else {
-            $cart_item = new Cart_Item();
-            $cart_item->product_id = $product->id;
-            $cart_item->name = $product->name;
-            $cart_item->prix = $product->price;
-            $cart_item->quantity = 1;
-            $cart_item->save();
-        }
-        }
-
-
-        return response()->json(['success' => true, 'products' => $product, 'cart' => cart_item::all()]);
-    }
-
 }

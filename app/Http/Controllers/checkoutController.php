@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\product;
+use Illuminate\Support\Facades\DB;
 use App\Models\product_category;
 use App\Models\cart_item;
 use App\Models\checkout;
@@ -33,11 +33,7 @@ class checkoutController extends Controller
      */
     public function show($id)
     {
-        $checkout = checkout::with('orderItems')->find($id);
-
-        if (!$checkout) {
-            return redirect('/checkout');
-        }
+        $checkout = checkout::forShopper()->with('orderItems')->findOrFail($id);
 
         return view('checkout', compact('checkout'));
     }
@@ -57,40 +53,48 @@ class checkoutController extends Controller
             'payment_method' => 'required|in:card,paypal',
         ]);
 
-        $cart = cartController::cartTotal();
+        $this->checkProviderSettings($validated['payment_method']);
 
-        if ($cart['items']->isEmpty()) {
+        $checkout = DB::transaction(function () use ($request, $validated) {
+            $cart = cartController::cartTotal(true);
+            if ($cart['items']->isEmpty()) {
+                return null;
+            }
+
+            $checkout = checkout::create([
+                'user_id' => $request->user()?->id,
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'] ?? null,
+                'address' => $validated['address'] ?? null,
+                'city' => $validated['city'] ?? null,
+                'country' => $validated['country'] ?? null,
+                'payment_method' => $validated['payment_method'],
+                'payment_status' => 'pending',
+                'subtotal' => $cart['subtotal'],
+                'shipping' => 0,
+                'total' => $cart['total'],
+                'status' => checkout::STATUS_PENDING,
+            ]);
+
+            foreach ($cart['items'] as $item) {
+                order_item::create([
+                    'checkout_id' => $checkout->id,
+                    'product_id' => $item->product_id,
+                    'name' => $item->name,
+                    'prix' => $item->prix,
+                    'quantity' => $item->quantity,
+                ]);
+            }
+
+            cart_item::whereKey($cart['items']->modelKeys())->delete();
+
+            return $checkout;
+        });
+
+        if (!$checkout) {
             return response()->json(['success' => false, 'message' => 'Your cart is empty'], 422);
         }
-
-        $checkout = checkout::create([
-            'user_id' => $request->user()?->id,
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'phone' => $validated['phone'] ?? null,
-            'address' => $validated['address'] ?? null,
-            'city' => $validated['city'] ?? null,
-            'country' => $validated['country'] ?? null,
-            'payment_method' => $validated['payment_method'],
-            'payment_status' => 'pending',
-            'subtotal' => $cart['subtotal'],
-            'shipping' => 0,
-            'total' => $cart['total'],
-            'status' => checkout::STATUS_PENDING,
-        ]);
-
-        foreach ($cart['items'] as $item) {
-            order_item::create([
-                'checkout_id' => $checkout->id,
-                'product_id' => $item->product_id,
-                'name' => $item->name,
-                'prix' => $item->prix,
-                'quantity' => $item->quantity,
-            ]);
-        }
-
-        // Empty the cart after a successful order placement.
-        cart_item::query()->delete();
 
         if ($validated['payment_method'] === 'paypal') {
             $paypalOrder = $this->createPaypalOrder($checkout);
@@ -122,27 +126,59 @@ class checkoutController extends Controller
      */
     public function payment($id)
     {
-        $checkout = checkout::with('orderItems')->find($id);
-        $cart = $checkout ? [
+        $checkout = checkout::forShopper()->with('orderItems')->findOrFail($id);
+        $cart = [
             'items' => $checkout->orderItems,
             'subtotal' => (float) $checkout->subtotal,
             'shipping' => (float) $checkout->shipping,
             'total' => (float) $checkout->total,
-        ] : cartController::cartTotal();
+        ];
 
         $categories = product_category::All();
 
-        if ($checkout) {
-            return view('checkout', compact('checkout', 'cart', 'categories'));
+        return view('checkout', compact('checkout', 'cart', 'categories'));
+    }
+
+    private function checkProviderSettings(string $method): void
+    {
+        // A partial configuration must never fall back to a simulated payment.
+        if ($method === 'card') {
+            $key = config('services.stripe.key');
+            $public = config('services.stripe.publishable');
+            abort_if(($key || $public) && (!str_starts_with((string) $key, 'sk_') || !$public),
+                503, 'Card setup incomplete');
+
+            return;
         }
 
-        return redirect('/checkout');
+        abort_if((bool) config('services.paypal.client_id') !== (bool) config('services.paypal.client_secret'),
+            503, 'PayPal setup incomplete');
+    }
+
+    public function cardForOrder($id)
+    {
+        $order = checkout::forShopper()->where('payment_method', 'card')->findOrFail($id);
+        abort_unless($order->payment_status === checkout::STATUS_PENDING, 409);
+
+        $this->checkProviderSettings('card');
+
+        return $this->createCardPayment($order);
+    }
+
+    public function paypalForOrder($id)
+    {
+        $order = checkout::forShopper()->where('payment_method', 'paypal')->findOrFail($id);
+        abort_unless($order->payment_status === checkout::STATUS_PENDING, 409);
+
+        $this->checkProviderSettings('paypal');
+
+        return $this->createPaypalOrder($order);
     }
 
     /**
      * Create a Stripe PaymentIntent for the given checkout.
      */
-    public function createCardPayment(checkout $checkout)
+    private function createCardPayment(checkout $checkout)
     {
         if (!str_starts_with((string) config('services.stripe.key'), 'sk_')) {
             // Sandbox mode: no Stripe key configured -> simulate the card payment.
@@ -171,7 +207,7 @@ class checkoutController extends Controller
     /**
      * Create a PayPal Checkout order for the given checkout.
      */
-    public function createPaypalOrder(checkout $checkout)
+    private function createPaypalOrder(checkout $checkout)
     {
         $clientId = config('services.paypal.client_id');
         $clientSecret = config('services.paypal.client_secret');
@@ -212,7 +248,8 @@ class checkoutController extends Controller
         }
 
         $order = $response->json();
-        $approveLink = collect($order['links'] ?? [])->pluck('href')->first();
+        session()->put('paypal_orders.' . $checkout->id, $order['id'] ?? null);
+        $approveLink = collect($order['links'] ?? [])->firstWhere('rel', 'approve')['href'] ?? null;
 
         return [
             'id' => $order['id'] ?? null,
@@ -229,18 +266,22 @@ class checkoutController extends Controller
         $token = $request->query('token');
         $checkoutId = $request->query('checkout_id');
 
-        if ($token) {
-            $checkout = checkout::find($checkoutId);
-
-            if ($checkout) {
-                // Capture the approved PayPal order when real credentials are configured.
-                $this->capturePaypalOrder($token, $checkout);
-
-                $checkout->update([
-                    'payment_status' => checkout::STATUS_PAID,
-                    'status' => checkout::STATUS_PAID,
-                ]);
+        abort_unless(is_string($token) && is_string($checkoutId) && ctype_digit($checkoutId), 422);
+        $checkout = checkout::forShopper()->where('payment_method', 'paypal')->findOrFail($checkoutId);
+        if ($checkout->payment_status === checkout::STATUS_PENDING) {
+            if (!config('services.paypal.client_id') && !config('services.paypal.client_secret')) {
+                abort_unless($token === 'SANDBOX-' . $checkout->id, 422);
+            } else {
+                abort_unless(session('paypal_orders.' . $checkout->id) === $token, 422);
+                $capture = $this->capturePaypalOrder($token, $checkout);
+                abort_unless(($capture['status'] ?? '') === 'COMPLETED', 422);
+                session()->forget('paypal_orders.' . $checkout->id);
             }
+
+            $checkout->update([
+                'payment_status' => checkout::STATUS_PAID,
+                'status' => checkout::STATUS_PAID,
+            ]);
         }
 
         return redirect()->route('checkout.success', ['id' => $checkoutId]);
@@ -269,21 +310,15 @@ class checkoutController extends Controller
         return $response->successful() ? $response->json() : null;
     }
 
-    /**
-     * Mark a checkout as paid after a successful payment (card or PayPal).
-     */
-    public function markPaid($id)
+    /** The browser may check payment state but cannot set it. */
+    public function paymentStatus($id)
     {
-        $checkout = checkout::find($id);
-
-        if ($checkout) {
-            $checkout->update([
-                'payment_status' => checkout::STATUS_PAID,
-                'status' => checkout::STATUS_PAID,
-            ]);
+        $checkout = checkout::forShopper()->findOrFail($id);
+        if ($checkout->payment_status !== checkout::STATUS_PAID) {
+            return response()->json(['success' => false, 'message' => 'Payment pending'], 409);
         }
 
-        return response()->json(['success' => true, 'checkout' => $checkout]);
+        return response()->json(['success' => true, 'checkout' => $checkout->only('id', 'payment_status')]);
     }
 
     /**
@@ -291,11 +326,7 @@ class checkoutController extends Controller
      */
     public function success($id)
     {
-        $checkout = checkout::with('orderItems')->find($id);
-
-        if (!$checkout) {
-            return redirect('/checkout');
-        }
+        $checkout = checkout::forShopper()->with('orderItems')->findOrFail($id);
 
         $categories = product_category::All();
 
