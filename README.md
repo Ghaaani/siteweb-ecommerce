@@ -51,7 +51,7 @@ npm ci
 npm run build
 ```
 
-The [workflow](.github/workflows/tests.yml) checks PHP 8.2 and 8.3 and builds the frontend assets. PHP tests use in-memory SQLite. The [cart tests](tests/Feature/CartSessionTest.php) use synthetic data and fake provider responses. Keep real credentials out of local test environments.
+The [workflow](.github/workflows/storefront.yml) checks PHP 8.2 and 8.3 and builds the frontend assets. PHP tests use in-memory SQLite. The [cart tests](tests/Feature/CartSessionTest.php) use synthetic data and fake provider responses. Keep real credentials out of local test environments.
 
 - [Web routes](routes/web.php) connect storefront and admin requests to [controllers](app/Http/Controllers/).
 - [Blade views](resources/views/) render the pages. The [shop JavaScript](public/client/js/ecom-shop.js) handles cart actions.
