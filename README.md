@@ -4,7 +4,7 @@ A demo store with a searchable catalog, product pages, wishlist, cart, checkout 
 
 **Use fictional customer details and leave payment credentials blank for the demo.** Orders, contact messages and newsletter signups are saved in the database. Simulated payments move no money. The provider integrations need further work before accepting real payments.
 
-[Product goals](PRODUCT.md) · [Visual design](DESIGN.md) · [Cart and order lifecycle](docs/CHECKOUT.md) · [Docker and Railway](docs/DEPLOYMENT.md)
+[Catalog guide](docs/CATALOG.md) · [Product goals](PRODUCT.md) · [Visual design](DESIGN.md) · [Cart and order lifecycle](docs/CHECKOUT.md) · [Docker and Railway](docs/DEPLOYMENT.md)
 
 ## Start a local demo
 
@@ -33,7 +33,7 @@ Open [the local shop](http://127.0.0.1:8000/shop). There should be eight demo pr
 
 | Task | Page | Expected result |
 | --- | --- | --- |
-| Find a product | `/shop?q=demo` | Search and category filters survive a shared link |
+| Find a product | `/shop?q=demo&sort=price-desc` | Search, category and sort order survive a shared link |
 | Build a basket | `/single_product`, `/cart` | Adding a product twice increases its quantity |
 | Try checkout | `/checkout` | Demo card or PayPal flow creates an order and snapshots the lines |
 | Review purchases | `/register`, `/login`, `/account` | Signed-in users see the orders linked to their account |

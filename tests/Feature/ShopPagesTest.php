@@ -56,6 +56,30 @@ class ShopPagesTest extends TestCase
             ->assertJsonStructure(['products']);
     }
 
+    public function test_catalog_shares_category_search_and_price_order_across_views(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $id = product::where('name', 'Demo product 1')->firstOrFail()->category_id;
+        $url = "/shop?q=DEMO&category={$id}&sort=price-desc";
+        $this->get($url)->assertOk()->assertSeeInOrder(['Demo product 7', 'Demo product 4', 'Demo product 1'])
+            ->assertDontSee('Demo product 2');
+        $this->get($url, ['X-Catalog-View' => 'grid'])->assertOk()
+            ->assertSee('3 products')->assertDontSee('catalog-form');
+        $this->getJson($url)->assertOk()->assertJsonCount(3, 'products')
+            ->assertJsonPath('products.0.name', 'Demo product 7');
+        $this->getJson('/shop?sort=price-asc')->assertJsonCount(8, 'products')
+            ->assertJsonPath('products.0.name', 'Demo product 1');
+    }
+
+    public function test_catalog_empty_state_and_invalid_filters(): void
+    {
+        $this->get('/shop')->assertSee('No products yet');
+        $this->seed(DatabaseSeeder::class);
+        $this->get('/shop?q=missing')->assertSee('No products found')->assertSee('Clear filters');
+        $this->getJson('/shop?sort=unknown&q[]=a&category=-1')->assertUnprocessable()
+            ->assertJsonValidationErrors(['sort', 'q', 'category']);
+    }
+
     public function test_product_can_be_added_to_cart_and_quantity_increments(): void
     {
         $this->seed(DatabaseSeeder::class);
