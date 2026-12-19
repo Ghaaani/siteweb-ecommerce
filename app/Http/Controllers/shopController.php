@@ -11,39 +11,46 @@ use Illuminate\Http\Request;
 
 class shopController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-
-        $categories = product_category::latest()->paginate(100);
-
-        $productss = product::All();
-
-        $categoryId = request('category');
-        if ($categoryId) {
-            $productss = product::where('category_id', $categoryId)->get();
+        // Keep link, live grid and JSON clients on the same ordered result set.
+        $request->validate([
+            'category' => 'nullable|integer|min:1',
+            'q' => 'nullable|string|max:150',
+            'sort' => 'nullable|string|in:default,price-asc,price-desc,name',
+        ]);
+        $query = product::query();
+        if ($request->filled('category')) {
+            $query->where('category_id', $request->integer('category'));
         }
-
-        // Server-side search so filters and search survive a plain link (?category=…&q=…)
-        $term = trim((string) request('q'));
+        match ($request->input('sort')) {
+            'price-asc' => $query->orderBy('price'),
+            'price-desc' => $query->orderByDesc('price'),
+            'name' => $query->orderBy('name'),
+            default => null,
+        };
+        $productss = $query->orderBy('id')->get();
+        $term = trim((string) $request->input('q'));
         if ($term !== '') {
-            $productss = $productss->filter(function ($product) use ($term) {
-                return stripos((string) $product->name, $term) !== false
-                    || stripos((string) $product->description, $term) !== false;
-            })->values();
+            $productss = $productss->filter(fn ($product) =>
+                mb_stripos((string) $product->name, $term) !== false
+                || mb_stripos((string) $product->description, $term) !== false
+            )->values();
         }
 
-        $carts = cart_item::latest()->take(2)->get();
-
-        $number = cart_item::All();
-
-
-        if (request()->expectsJson()) {
+        if ($request->expectsJson()) {
             return response()->json(['products' => $productss]);
         }
-        else {
-            return view('shop', compact('categories','carts','number','productss'))->with(request()->input('page'));
+        if ($request->header('X-Catalog-View') === 'grid') {
+            return response()->view('client.partials.catalog-grid', compact('productss'))
+                ->header('Vary', 'X-Catalog-View, Accept');
         }
 
+        $categories = product_category::orderBy('name')->get();
+        $carts = cart_item::latest()->take(2)->get();
+        $number = cart_item::all();
+        return response()->view('shop', compact('categories', 'carts', 'number', 'productss'))
+            ->header('Vary', 'X-Catalog-View, Accept');
     }
 
     public function singleProduct($id = null)

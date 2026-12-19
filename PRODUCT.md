@@ -19,7 +19,7 @@ the seeds and the images when real inventory arrives.
 | Surface | Mode | Notes |
 |---|---|---|
 | Home (/index) | Persuade | Static hero (no carousel), category + featured products, newsletter signup |
-| Shop (/shop) | Operate | URL-state filters (category, q), product grid |
+| Shop (/shop) | Operate | Shareable catalog filters (category, q, sort), product grid |
 | Product (/single_product/{id}) | Operate | Add to cart / buy now / wishlist |
 | Cart, checkout | Operate | No fake features; errors inline |
 | Order complete / account / wishlist | Operate | Read + act |
