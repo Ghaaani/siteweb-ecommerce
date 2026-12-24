@@ -10,7 +10,7 @@
     <div class="container">
         <div class="ecom-hero-inner">
             <div class="ecom-hero-copy">
-                <p class="ecom-hero-kicker">New season Â· up to 40% off</p>
+                <p class="ecom-hero-kicker">New season · up to 40% off</p>
                 <h1 class="ecom-hero-title ecom-rise">Beautiful pieces, honest prices</h1>
                 <p class="ecom-hero-sub ecom-rise" style="animation-delay:.12s">Hand-picked for your home or office, with free delivery on every order.
                 Checkout takes a couple of clicks with your card or PayPal.</p>
