@@ -1011,3 +1011,52 @@ button:focus-visible,
 @media (max-width: 991px) {
     .footer-payment { justify-content: center; }
 }
+
+/* Catalog toolbar, shared by desktop and small-screen views. */
+#catalog-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.35fr auto auto;
+    align-items: end;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid var(--ecom-line);
+    border-radius: 16px;
+    background: var(--ecom-surface);
+}
+#catalog-form label {
+    min-width: 0;
+    margin: 0;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ecom-ink);
+}
+#catalog-form :is(input, select, button) {
+    display: block;
+    width: 100%;
+    margin: 6px 0 0;
+    padding: 0 12px;
+    height: 46px;
+    font-size: 15px;
+    font-weight: 400;
+    border: 1px solid var(--ecom-line);
+    border-radius: 9px;
+    background: var(--ecom-bg);
+    color: var(--ecom-ink);
+}
+#catalog-form button {
+    background: var(--ecom-ink);
+    color: white;
+    padding: 0 24px;
+    font-weight: 600;
+}
+#catalog-form a { line-height: 46px; text-align: center; text-decoration: underline; }
+#catalog-form :focus-visible { outline: 3px solid #83552d; outline-offset: 2px; }
+#catalog-results[aria-busy] { opacity: .6; }
+@media (max-width: 991px) {
+    .cart-quantity { right: 0; }
+    #catalog-form { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; padding: 14px; }
+    #catalog-form label:first-child { grid-column: 1/-1; }
+}
+@media (max-width: 480px) {
+    #catalog-form label { grid-column: 1/-1; }
+}

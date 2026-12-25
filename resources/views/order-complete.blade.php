@@ -17,7 +17,7 @@
                                         <i class="zmdi zmdi-check" aria-hidden="true"></i>
                                     </div>
                                     <h1 class="text-black-5 mb-10">Thank you. Your order has been received.</h1>
-                                    <p class="mb-0">We have sent your order confirmation to <strong>{{ $checkout->email }}</strong>.</p>
+                                    <p class="mb-0">Order contact &mdash; <strong>{{ $checkout->email }}</strong></p>
                                 </div>
 
                                 <div class="order-info p-30 mb-10">
