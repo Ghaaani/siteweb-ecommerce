@@ -16,7 +16,7 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title">Modifier les informations</h4>
+                    <h1 class="card-title">About page</h1>
                 </div>
 
                 <div class="card-body" id="edit{{$about->id}}">
@@ -43,27 +43,27 @@
 
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="titre">titre</label>
+                                    <label for="titre">Title</label>
                                     <input id="titre" class="form-control" type="text" name="titre" value="{{$about->titre}}" placeholder="">
                                 </div>
                             </div>
 
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="sous_titre">sous titre</label>
+                                    <label for="sous_titre">Subtitle</label>
                                     <input id="sous_titre" class="form-control" type="text" name="sous_titre" value="{{$about->sous_titre}}" placeholder="">
                                 </div>
                             </div>
 
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="description">description</label>
+                                    <label for="description">Description</label>
                                     <input id="description" class="form-control" type="text" name="description" value="{{$about->description}}" placeholder="">
                                 </div>
                             </div>
 
                             <div class="col-md-12">
-                                <button type="submit" class="btn btn-primary">Modifier</button>
+                                <button type="submit" class="btn btn-primary">Save</button>
                             </div>
 
                         </div>

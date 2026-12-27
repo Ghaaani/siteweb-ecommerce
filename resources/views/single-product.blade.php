@@ -6,8 +6,8 @@
 @section('content')
 
         <!-- Start page content -->
-        <section id="page-content" class="page-wrapper section">
-            <div class="single-product-area section ptb-80">
+        <div id="page-content" class="page-wrapper">
+            <div class="single-product-area ecom-section">
                 <div class="container">
                     <div class="row">
                         <div class="col-lg-6">
@@ -24,55 +24,41 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="single-product-content">
-                                <h1 class="uppercase">{{ $product->name }}</h1>
-                                <p class="text-black-5">SKU: {{ $product->SKU }}</p>
-                                <button type="button" class="ecom-wish {{ $inWishlist ? 'is-active' : '' }}" data-product-id="{{ $product->id }}" onclick="ecomToggleWishlist({{ $product->id }}, this)" title="Add to wish list" aria-label="Add to wish list" style="position:static;display:inline-flex;">
-                                    <i class="zmdi {{ $inWishlist ? 'zmdi-favorite' : 'zmdi-favorite-outline' }}"></i>
-                                </button>
-                                <p class="pro-rating mb-20" aria-label="Rated 4 and a half stars out of 5">
-                                    <span class="rate-icons" aria-hidden="true">
-                                        <i class="zmdi zmdi-star"></i>
-                                        <i class="zmdi zmdi-star"></i>
-                                        <i class="zmdi zmdi-star"></i>
-                                        <i class="zmdi zmdi-star-half"></i>
-                                        <i class="zmdi zmdi-star-outline"></i>
-                                    </span>
-                                </p>
-                                <div class="price-box-3 mb-20">
-                                    <div class="s-price-box">
-                                        <span class="new-price">${{ number_format($product->price, 2) }}</span>
-                                    </div>
-                                </div>
-                                <p class="mb-30">{{ $product->description }}</p>
+                                <p class="ecom-product-cat"><a href="/shop?category={{ $product->category_id }}">{{ optional($product->category)->name ?? 'All products' }}</a></p>
+                                <h1>{{ $product->name }}</h1>
+                                <p class="ecom-product-price">${{ number_format($product->price, 2) }}</p>
+                                <p class="ecom-product-lead">{{ $product->description }}</p>
 
-                                <div class="product-quantity mb-30">
-                                    <label class="d-block mb-10" for="product-qty">Quantity</label>
-                                    <div class="cart-plus-minus">
-                                        <div class="dec qtybutton"><button type="button" onclick="ecomChangeQty(-1)" aria-label="Decrease quantity">−</button></div>
-                                        <input type="text" id="product-qty" value="1" inputmode="numeric" class="cart-plus-minus-box" readonly>
-                                        <div class="inc qtybutton"><button type="button" onclick="ecomChangeQty(1)" aria-label="Increase quantity">+</button></div>
+                                <div class="ecom-buy-row">
+                                    <div class="ecom-qty-field">
+                                        <label for="product-qty">Quantity</label>
+                                        <div class="ecom-stepper">
+                                            <button type="button" onclick="ecomChangeQty(-1)" aria-label="Decrease quantity">−</button>
+                                            <input type="number" id="product-qty" value="1" min="1" max="99" inputmode="numeric">
+                                            <button type="button" onclick="ecomChangeQty(1)" aria-label="Increase quantity">+</button>
+                                        </div>
                                     </div>
-                                </div>
-
-                                <div class="ecom-card-actions mb-30" style="max-width: 420px;">
-                                    <button type="button" class="ecom-btn-add" onclick="ecomAddQtyToCart()">
+                                    <button type="button" class="ecom-btn-add ecom-btn-lg" id="product-add" onclick="ecomAddQtyToCart()">
                                         <i class="zmdi zmdi-shopping-cart-plus" aria-hidden="true"></i> Add to cart
                                     </button>
-                                    <button type="button" class="ecom-btn-buy" onclick="ecomBuyQtyNow()">Buy now</button>
+                                    <button type="button" class="ecom-wish ecom-wish--inline {{ $inWishlist ? 'is-active' : '' }}" data-product-id="{{ $product->id }}" onclick="ecomToggleWishlist({{ $product->id }}, this)" aria-label="Save {{ $product->name }} to your wish list" aria-pressed="{{ $inWishlist ? 'true' : 'false' }}">
+                                        <i class="zmdi {{ $inWishlist ? 'zmdi-favorite' : 'zmdi-favorite-outline' }}" aria-hidden="true"></i>
+                                    </button>
                                 </div>
+                                <button type="button" class="ecom-text-btn" onclick="ecomBuyQtyNow()">Buy now and go to checkout <span aria-hidden="true">→</span></button>
 
                                 <ul class="list-unstyled ecom-product-meta">
-                                    <li><i class="zmdi zmdi-check" aria-hidden="true"></i> Free delivery over $99</li>
-                                    <li><i class="zmdi zmdi-check" aria-hidden="true"></i> 30 day returns</li>
-                                    <li><i class="zmdi zmdi-check" aria-hidden="true"></i> Pay with PayPal, credit or debit card</li>
+                                    <li><i class="zmdi zmdi-check" aria-hidden="true"></i> Free delivery on every order</li>
+                                    <li><i class="zmdi zmdi-check" aria-hidden="true"></i> Pay by card or PayPal (simulated in this demo)</li>
+                                    <li class="ecom-sku">SKU {{ $product->SKU }}</li>
                                 </ul>
 
                                 <div class="social-sharing mt-30">
-                                    <h3 class="widget-title-modal">Share this product</h3>
+                                    <h2 class="ecom-share-title">Share this product</h2>
                                     <ul class="social-icons clearfix">
-                                        <li><a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}" target="_blank" rel="noopener" title="Share on Facebook"><i class="zmdi zmdi-facebook"></i></a></li>
-                                        <li><a href="https://twitter.com/intent/tweet?url={{ urlencode(url()->current()) }}&text={{ urlencode($product->name) }}" target="_blank" rel="noopener" title="Share on X"><i class="zmdi zmdi-twitter"></i></a></li>
-                                        <li><a href="https://pinterest.com/pin/create/button/?url={{ urlencode(url()->current()) }}&description={{ urlencode($product->name) }}" target="_blank" rel="noopener" title="Pin it"><i class="zmdi zmdi-pinterest"></i></a></li>
+                                        <li><a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="zmdi zmdi-facebook" aria-hidden="true"></i></a></li>
+                                        <li><a href="https://twitter.com/intent/tweet?url={{ urlencode(url()->current()) }}&text={{ urlencode($product->name) }}" target="_blank" rel="noopener" aria-label="Share on X"><i class="zmdi zmdi-twitter" aria-hidden="true"></i></a></li>
+                                        <li><a href="https://pinterest.com/pin/create/button/?url={{ urlencode(url()->current()) }}&description={{ urlencode($product->name) }}" target="_blank" rel="noopener" aria-label="Share on Pinterest"><i class="zmdi zmdi-pinterest" aria-hidden="true"></i></a></li>
                                     </ul>
                                 </div>
                             </div>
@@ -82,57 +68,47 @@
             </div>
 
             @if($related->count())
-            <div class="up-comming-product-section ptb-60">
+            <section class="ecom-section ecom-section--tint" aria-labelledby="related-title">
                 <div class="container">
-                    <div class="row">
-                        <div class="col-lg-12 mb-30">
-                            <div class="section-title text-start">
-                                <h2 class="uppercase">You may also like</h2>
-                                <h6>More pieces from the same collection.</h6>
-                            </div>
-                        </div>
+                    <div class="ecom-section-head">
+                        <h2 id="related-title">You may also like</h2>
+                        <a href="/shop?category={{ $product->category_id }}" class="ecom-hero-link">More from this category</a>
+                    </div>
+                    <div class="ecom-product-grid">
                         @foreach($related as $item)
-                            <div class="col-lg-3 col-md-6">
-                                @include('client.partials.product-card', ['product' => $item])
-                            </div>
+                            @include('client.partials.product-card', ['product' => $item])
                         @endforeach
                     </div>
                 </div>
-            </div>
+            </section>
             @endif
-        </section>
+        </div>
         <!-- End page content -->
 
 <script>
     var productId = {{ $product->id }};
 
+    function ecomReadQty() {
+        var input = document.getElementById('product-qty');
+        var value = Math.min(99, Math.max(1, parseInt(input.value, 10) || 1));
+        input.value = value;
+        return value;
+    }
+
     function ecomChangeQty(step) {
         var input = document.getElementById('product-qty');
-        var value = (parseInt(input.value) || 1) + step;
-        if (value < 1) { value = 1; }
-        input.value = value;
+        input.value = Math.min(99, Math.max(1, (parseInt(input.value, 10) || 1) + step));
     }
 
     function ecomAddQtyToCart() {
-        var qty = parseInt(document.getElementById('product-qty').value) || 1;
-        for (var i = 0; i < qty; i++) {
-            ecomAddToCart(productId);
-        }
+        ecomAddToCart(productId, null, ecomReadQty());
     }
 
     function ecomBuyQtyNow() {
-        var qty = parseInt(document.getElementById('product-qty').value) || 1;
-        var added = 0;
-        var addOne = function () {
-            if (added >= qty) {
-                window.location.href = '/checkout';
-                return;
-            }
-            added++;
-            ecomAddToCart(productId, addOne);
-        };
-        addOne();
+        ecomAddToCart(productId, function () { window.location.href = '/checkout'; }, ecomReadQty());
     }
+
+    document.getElementById('product-qty').addEventListener('change', ecomReadQty);
 </script>
 
 @endsection

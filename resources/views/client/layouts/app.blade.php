@@ -7,7 +7,7 @@
     @hasSection('meta')
         <meta name="description" content="@yield('meta')">
     @else
-        <meta name="description" content="Hand-picked pieces at honest prices, with free delivery on every order. Order in a couple of clicks with your card or PayPal.">
+        <meta name="description" content="A demo online store by Imagin Creative: browse phones, add them to a cart and try a simulated card or PayPal checkout.">
     @endif
     <meta name="theme-color" content="#faf8f4">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,8 +36,9 @@
     <link rel="stylesheet" href="{{ asset('client/css/custom.css' )}}">
 </head>
 
-<body>
+<body id="top">
     <a class="ecom-skip-link" href="#main-content">Skip to content</a>
+    <p class="ecom-demo-bar">Demo store by Imagin Creative. Products are examples and payments are simulated: no money moves.</p>
     <!--[if lt IE 8]>
         <p class="browserupgrade">You are using an <strong>outdated</strong> browser. Please <a href="http://browsehappy.com/">upgrade your browser</a> to improve your experience.</p>
     <![endif]-->  
@@ -56,8 +57,8 @@
                             <!-- logo -->
                             <div class="col-lg-2 col-md-4">
                                 <div class="logo">
-                                    <a href="/index">
-                                        <img src="{{ asset('client/img/logo/logo.png')}}" alt="main logo">
+                                    <a href="/index" aria-label="Imagin Creative store, home">
+                                        <img src="{{ asset('client/img/logo/logo.png')}}" alt="Imagin Creative" width="134" height="63">
                                     </a>
                                 </div>
                             </div>
@@ -72,20 +73,30 @@
                                     </ul>
                                 </nav>
                             </div>
+                            <!-- phone and tablet menu: the four links stay visible, nothing to open -->
+                            <div class="col-12 d-lg-none ecom-mobile-nav-wrap">
+                                <nav class="ecom-mobile-nav" aria-label="Main menu">
+                                    <a href="/index" @if(request()->is('index')) aria-current="page" @endif>Home</a>
+                                    <a href="/shop" @if(request()->is('shop')) aria-current="page" @endif>Products</a>
+                                    <a href="/about" @if(request()->is('about')) aria-current="page" @endif>About us</a>
+                                    <a href="/contact" @if(request()->is('contact')) aria-current="page" @endif>Contact</a>
+                                </nav>
+                            </div>
                             <!-- header-search & total-cart -->
                             <div class="col-lg-2 col-md-8">
                                 <div class="search-top-cart  f-right">
                                     <!-- header-search -->
                                     <div class="header-search header-search-2 f-left">
                                         <div class="header-search-inner">
-                                           <button class="search-toggle">
-                                            <i class="zmdi zmdi-search"></i>
+                                           <button type="button" class="search-toggle" aria-label="Open search">
+                                            <i class="zmdi zmdi-search" aria-hidden="true"></i>
                                            </button>
-                                            <form action="#">
+                                            <form action="{{ url('/shop') }}" method="GET" role="search">
                                                 <div class="top-search-box">
-                                                    <input type="text" placeholder="Search here your product...">
-                                                    <button type="submit">
-                                                        <i class="zmdi zmdi-search"></i>
+                                                    <label class="visually-hidden" for="header-search">Search products</label>
+                                                    <input type="search" id="header-search" name="q" maxlength="150" value="{{ request('q') }}" placeholder="Search products…">
+                                                    <button type="submit" aria-label="Search">
+                                                        <i class="zmdi zmdi-search" aria-hidden="true"></i>
                                                     </button>
                                                 </div>
                                             </form> 
@@ -94,7 +105,7 @@
                                     <div class="header-account header-account-2 f-left">
                                         <ul class="user-meta">
                                             <li>
-                                                <a href="/login"><i class="zmdi zmdi-view-headline"></i></a>
+                                                <a href="{{ auth()->check() ? '/account' : '/login' }}" aria-label="Account and wish list"><i class="zmdi zmdi-account-o" aria-hidden="true"></i></a>
                                                 <ul>
                                                     @auth
                                                         <li><a href="/account">My account</a></li>
@@ -105,6 +116,7 @@
                                                     @auth
                                                         <li>
                                                             <form action="{{ route('logout') }}" method="POST" style="display:inline">
+                                                                @csrf
                                                                 <button type="submit" class="ecom-logout-link">Log out</button>
                                                             </form>
                                                         </li>
@@ -126,10 +138,10 @@
                                                     $nb = $number->count();
                                                 @endphp
 
-                                                <a href="/cart">
-                                                    <span class="cart-quantity">{{$nb}}</span><br>
+                                                <a href="/cart" aria-label="Cart, {{ $nb }} {{ \Illuminate\Support\Str::plural('product', $nb) }}">
+                                                    <span class="cart-quantity" aria-hidden="true">{{$nb}}</span><br>
                                                     <span class="cart-icon">
-                                                        <i class="zmdi zmdi-shopping-cart-plus"></i>
+                                                        <i class="zmdi zmdi-shopping-cart" aria-hidden="true"></i>
                                                     </span>
                                                 </a>                            
                                             </div>
@@ -152,7 +164,7 @@
                                                                     <img src="{{ $cart->image ? asset('storage/images/product/'.$cart->image) : asset('client/img/cart/1.jpg') }}" alt="{{ $cart->name }}" />
                                                                 </a>
                                                                 <div class="del-icon">
-                                                                    <button type="button" title="Remove" onclick="ecomRemoveFromCart({{ $cart->id }})"><i class="zmdi zmdi-close"></i></button>
+                                                                    <button type="button" aria-label="Remove {{ $cart->name }}" onclick="ecomRemoveFromCart({{ $cart->id }})"><i class="zmdi zmdi-close" aria-hidden="true"></i></button>
                                                                 </div>
                                                             </div>
                                                             <div class="cart-info f-left">
@@ -160,7 +172,7 @@
                                                                     <a href="/single_product/{{ $cart->product_id }}">{{$cart->name}}</a>
                                                                 </h6>
                                                                 <p>
-                                                                    <span>Prix <strong>:</strong></span>{{$cart->prix}} × {{$cart->quantity}}
+                                                                    ${{ number_format($cart->prix, 2) }} × {{$cart->quantity}}
                                                                 </p>
                                                             </div>
                                                         </div>
@@ -172,18 +184,7 @@
                                                 <li>
                                                     <div class="top-cart-inner subtotal">
                                                     <h4 class="text-uppercase g-font-2"> 
-                                                        Total  =  
-                                                        <span>
-
-                                                            @php
-                                                                $totalPrice = 0;
-                                                                foreach ($number as $item) {
-                                                                $totalPrice += ($item->prix * $item->quantity);
-                                                                }
-                                                                echo $totalPrice;
-                                                            @endphp
-
-                                                    </span>
+                                                        Total <span>${{ number_format($number->sum(fn ($item) => $item->prix * $item->quantity), 2) }}</span>
                                                 </h4>
                                                     </div>
                                                 </li>
@@ -245,7 +246,7 @@
                     <div class="row">
                         <div class="col-lg-12">
                             <div class="footer-logo">
-                                <img src="{{asset('client/img/logo/logo.png' )}}" alt="Logo">
+                                <img src="{{asset('client/img/logo/logo.png' )}}" alt="Imagin Creative" width="134" height="63" loading="lazy">
                             </div>
                             <ul class="footer-menu-2">
                                 <li><a href="/index">Home</a></li>
@@ -263,27 +264,14 @@
                         <div class="col-lg-4 col-md-5">
                         </div>
                         <div class="col-lg-4 col-md-4">
-                            <ul class="footer-social footer-social-2">
-                                <li>
-                                    <span class="facebook" aria-hidden="true"><i class="zmdi zmdi-facebook"></i></span>
-                                </li>
-                                <li>
-                                    <span class="google-plus" aria-hidden="true"><i class="zmdi zmdi-google-plus"></i></span>
-                                </li>
-                                <li>
-                                    <span class="twitter" aria-hidden="true"><i class="zmdi zmdi-twitter"></i></span>
-                                </li>
-                                <li>
-                                    <span class="rss" aria-hidden="true"><i class="zmdi zmdi-rss"></i></span>
-                                </li>
-                            </ul>
+                            <p class="ecom-footer-note">© {{ date('Y') }} Imagin Creative · Demo store</p>
                         </div>
                         <div class="col-lg-4 col-md-3">
                             <ul class="footer-payment">
-                                <li><img src="{{asset('client/img/payment/1.jpg' )}}" alt="Visa accepted" width="45" height="30" loading="lazy" decoding="async"></li>
-                                <li><img src="{{asset('client/img/payment/2.jpg' )}}" alt="Mastercard accepted" width="45" height="30" loading="lazy" decoding="async"></li>
-                                <li><img src="{{asset('client/img/payment/3.jpg' )}}" alt="PayPal accepted" width="45" height="30" loading="lazy" decoding="async"></li>
-                                <li><img src="{{asset('client/img/payment/4.jpg' )}}" alt="American Express accepted" width="45" height="30" loading="lazy" decoding="async"></li>
+                                <li><img src="{{asset('client/img/payment/1.jpg' )}}" alt="PayPal" width="45" height="30" loading="lazy" decoding="async"></li>
+                                <li><img src="{{asset('client/img/payment/2.jpg' )}}" alt="Discover" width="45" height="30" loading="lazy" decoding="async"></li>
+                                <li><img src="{{asset('client/img/payment/3.jpg' )}}" alt="Visa" width="45" height="30" loading="lazy" decoding="async"></li>
+                                <li><img src="{{asset('client/img/payment/4.jpg' )}}" alt="American Express" width="45" height="30" loading="lazy" decoding="async"></li>
                             </ul>
                         </div>
                     </div>

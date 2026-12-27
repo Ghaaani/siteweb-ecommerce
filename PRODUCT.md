@@ -6,9 +6,8 @@ the catalog, add to a cart, and pay with a credit/debit card (Stripe) or PayPal 
 mode when no keys are configured. Registered customers see their order history; an admin
 manages the catalog and orders in a Bootstrap admin area.
 
-**Demo data note:** the seeded catalog is placeholder content — categories say Chairs/Lamps/
-Tables while product photos show phones. Copy in the UI stays product-agnostic; replace both
-the seeds and the images when real inventory arrives.
+**Demo data note:** the seeded catalog is example content. The eight products are fictional
+phones whose names match the bundled photos; replace them with real stock and photos.
 
 ## Who it serves
 - **Shopper (customer)** — lands on the home page, filters the shop, opens a product, buys.
@@ -30,7 +29,7 @@ the seeds and the images when real inventory arrives.
   newsletters. If a feature has no backend, it is removed or given one.
 - PayPal + credit card checkout; demo mode when keys are absent.
 - Performance budget: no triple-loaded libraries, no 404 assets, no animation-gated CTAs.
-- Accent colors: sage green + bronze on warm parchment; Inter for UI copy.
+- Accent colors: logo red for actions and logo navy for links, on warm paper; Inter for UI copy.
 
 ## Out of scope / not owned here
 - Multi-currency, real shipping rates, discount engines, marketplace features.

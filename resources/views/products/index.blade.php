@@ -15,7 +15,7 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h4 class="card-title">Ajouter produit</h4>
+                <h1 class="card-title">Add a product</h1>
             </div>
 
             <div class="card-body">
@@ -46,7 +46,7 @@
 
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label for="name">name</label>
+                            <label for="name">Name</label>
                             <input id="name" class="form-control" type="text" name="name" placeholder="">
                         </div>
                     </div>
@@ -61,7 +61,7 @@
 
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label for="price">price</label>
+                            <label for="price">Price</label>
                             <input id="price" class="form-control" type="text" name="price" placeholder="">
                         </div>
                     </div>
@@ -70,10 +70,10 @@
 
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="Popular-Product">Product List</label><br>
+                                <label for="Popular-Product">Badge</label><br>
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" id="PopularProduct" name="PopularProduct">
-                                    <label class="form-check-label" for="PopularProduct">Popular Product</label>
+                                    <label class="form-check-label" for="PopularProduct">Popular</label>
                                 </div>
                             </div>
                         </div>
@@ -89,7 +89,7 @@
                     </div>
 
                     <div class="col-md-12">
-                        <button type="submit" class="btn btn-primary">Ajouter</button>
+                        <button type="submit" class="btn btn-primary">Add</button>
                     </div>
                 </form>
             </div>
@@ -104,7 +104,7 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h4 class="card-title">Datatable des produits</h4>
+                <h2 class="card-title">Products</h2>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
@@ -113,9 +113,9 @@
                         <thead>
                             <tr>
                                 <th>Image</th>
-                                <th>name</th>
+                                <th>Name</th>
                                 <th>Description</th>
-                                <th>price</th>
+                                <th>Price</th>
                                 <th>SKU</th>
                                 <th>Action</th>
                             </tr>
@@ -130,16 +130,16 @@
                                     <td>{{$product->price}}</td>
                                     <td>{{$product->SKU}}</td>
                                     <td>
-                                        <form id="delete-form" method="post" action="{{ route('products.destroy' , $product->id) }}">
+                                        <form class="ecom-row-actions" method="post" action="{{ route('products.destroy' , $product->id) }}" onsubmit="return confirm('Delete this product? This cannot be undone.')">
                                             @csrf
                                             @method('DELETE')
 
-                                            <button type="button" class="btn btn-primary btn-edit mr-lg-4" data-toggle="modal" data-target="#edit{{$product->id}}">
-                                                <i class="fa fa-pencil"></i>
+                                            <button type="button" class="btn btn-primary btn-edit mr-lg-4" data-toggle="modal" data-target="#edit{{$product->id}}" aria-label="Edit {{ $product->name }}">
+                                                <i class="fa fa-pencil" aria-hidden="true"></i>
                                             </button>
 
-                                            <button class="btn btn-danger btn-delete" type="submit" data-toggle="tooltip" data-placement="top" title="Close">
-                                                <i class="fa fa-close"></i>
+                                            <button class="btn btn-danger btn-delete" type="submit" aria-label="Delete {{ $product->name }}">
+                                                <i class="fa fa-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                     </td>
@@ -152,7 +152,7 @@
                                             <div class="modal-content">
 
                                                 <div class="modal-header">
-                                                    <h5 class="modal-title" id="edit{{$product->id}}Label">Modifier product</h5>
+                                                    <h5 class="modal-title" id="edit{{$product->id}}Label">Edit product</h5>
                                                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                                             <span aria-hidden="true">&times;</span>
                                                         </button>
@@ -193,7 +193,7 @@
 
                                                         <div class="col-md-6">
                                                             <div class="form-group">
-                                                                <label for="name">name</label>
+                                                                <label for="name">Name</label>
                                                                 <input id="name" class="form-control" type="text" value="{{$product->name}}" name="name" placeholder="">
                                                             </div>
                                                         </div>
@@ -207,7 +207,7 @@
 
                                                         <div class="col-md-6">
                                                             <div class="form-group">
-                                                                <label for="price">price</label>
+                                                                <label for="price">Price</label>
                                                                 <input id="price" class="form-control" type="text" value="{{$product->price}}" name="price" placeholder="">
                                                             </div>
                                                         </div>
@@ -221,17 +221,17 @@
 
                                                         <div class="col-md-12">
                                                             <div class="form-group">
-                                                                <label for="Popular-Product">Product List</label><br>
+                                                                <label for="Popular-Product">Badge</label><br>
                                                                 <div class="form-check">
                                                                     <input class="form-check-input" type="checkbox" id="PopularProduct" name="PopularProduct">
-                                                                    <label class="form-check-label" for="PopularProduct">Popular Product</label>
+                                                                    <label class="form-check-label" for="PopularProduct">Popular</label>
                                                                 </div>
                                                             </div>
                                                         </div>
 
                                                         <div class="modal-footer">
-                                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
-                                                            <button type="submit" class="btn btn-primary">Sauvegarder</button>
+                                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                                            <button type="submit" class="btn btn-primary">Save</button>
                                                         </div>
 
                                                     </div>
@@ -250,14 +250,5 @@
     </div>
 </div>
 
-<script>
-document.getElementById('delete-form').addEventListener('submit', function(event) {
-var confirmDelete = confirm("Etes-vous sûr que vous voulez supprimer?");
-if (!confirmDelete) {
-    event.preventDefault();
-}
-});
-
-</script>
      
 @endsection

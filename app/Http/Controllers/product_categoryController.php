@@ -30,7 +30,8 @@ class product_categoryController extends Controller
      */
     public function create()
     {
-        //
+        // The list page holds the add and edit forms.
+        return redirect()->route('product_categories.index');
     }
 
     /**
@@ -38,6 +39,11 @@ class product_categoryController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate([
+            'name' => 'required|string|max:30',
+            'description' => 'required|string|max:255',
+        ]);
+
         $name = $request->input('name');
         $description = $request->input('description');
 
@@ -46,7 +52,7 @@ class product_categoryController extends Controller
         $category->description = $description;
         $category->save();
 
-        return redirect()->back()->with('success' , 'categorie ajouter avec success!');
+        return redirect()->back()->with('success' , 'Category added.');
     }
 
     /**
@@ -54,7 +60,8 @@ class product_categoryController extends Controller
      */
     public function show(product_category $product_category)
     {
-        //
+        // The list page holds the add and edit forms.
+        return redirect()->route('product_categories.index');
     }
 
     /**
@@ -62,7 +69,8 @@ class product_categoryController extends Controller
      */
     public function edit(product_category $product_category)
     {
-        //
+        // The list page holds the add and edit forms.
+        return redirect()->route('product_categories.index');
     }
 
     /**
@@ -71,6 +79,11 @@ class product_categoryController extends Controller
     public function update(Request $request, product_category $product_category)
     {
 
+        $request->validate([
+            'name' => 'required|string|max:30',
+            'description' => 'required|string|max:255',
+        ]);
+
         $name = $request->input('name');
         $description = $request->input('description');
 
@@ -78,7 +91,7 @@ class product_categoryController extends Controller
         $product_category->description = $description;
         $product_category->save();
 
-        return redirect()->back()->with('success' , 'categorie sauvegarder avec success!');
+        return redirect()->back()->with('success' , 'Category saved.');
     }
 
     /**
@@ -87,7 +100,7 @@ class product_categoryController extends Controller
     public function destroy(product_category $product_category)
     {
         $product_category->delete();
-        return redirect()->back()->with('success' , 'categorie supprimer avec success!');
+        return redirect()->back()->with('success' , 'Category deleted.');
         
     }
 }

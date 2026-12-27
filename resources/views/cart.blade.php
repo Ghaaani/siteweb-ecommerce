@@ -13,7 +13,7 @@
                     <div class="row">
                         <div class="col-lg-12">
                             <div class="section-title text-center mb-40">
-                                <h1 class="uppercase">Shopping cart</h1>
+                                <h1>Shopping cart</h1>
                                 <p class="section-sub">Review the products in your cart before heading to checkout.</p>
                             </div>
 
@@ -45,15 +45,15 @@
                                                         </h6>
                                                     </div>
                                                 </td>
-                                                <td class="product-price">${{ $item->prix }}</td>
-                                                <td class="product-quantity">
+                                                <td class="product-price" data-label="Price">${{ number_format($item->prix, 2) }}</td>
+                                                <td class="product-quantity" data-label="Quantity">
                                                     <div class="cart-plus-minus f-left ecom-qty">
-                                                        <div class="dec qtybutton"><button type="button" onclick="decQuantity('{{ $item->id }}')" aria-label="Decrease quantity of {{ $item->name }}">âˆ’</button></div>
+                                                        <div class="dec qtybutton"><button type="button" onclick="decQuantity('{{ $item->id }}')" aria-label="Decrease quantity of {{ $item->name }}">−</button></div>
                                                         <input type="text" inputmode="numeric" value="{{ $item->quantity }}" name="qtybutton" class="cart-plus-minus-box" data-product-id="{{ $item->id }}" readonly aria-label="Quantity of {{ $item->name }}">
                                                         <div class="inc qtybutton"><button type="button" onclick="incQuantity('{{ $item->id }}')" aria-label="Increase quantity of {{ $item->name }}">+</button></div>
                                                     </div>
                                                 </td>
-                                                <td class="product-subtotal">${{ number_format($item->prix * $item->quantity, 2) }}</td>
+                                                <td class="product-subtotal" data-label="Total">${{ number_format($item->prix * $item->quantity, 2) }}</td>
                                                 <td class="product-remove">
                                                     <button type="button" onclick="Remove('{{ $item->id }}')" aria-label="Remove {{ $item->name }} from cart"><i class="zmdi zmdi-close" aria-hidden="true"></i></button>
                                                 </td>
@@ -87,7 +87,7 @@
 
                                 <div class="row">
                                     <div class="col-md-12 text-center">
-                                        <a href="/checkout" class="button" id="checkout-btn">Proceed to checkout</a>
+                                        <a href="/checkout" class="ecom-cta" id="checkout-btn">Go to checkout</a>
                                     </div>
                                 </div>
                             </div>
@@ -95,7 +95,7 @@
                             <div class="empty-cart box-shadow p-60 text-center">
                                 <h2 class="mb-20">Your cart is empty</h2>
                                 <p class="mb-30">Looks like you haven't added anything yet.</p>
-                                <a href="/shop" class="button">Go shopping</a>
+                                <a href="/shop" class="ecom-cta">Browse the phones</a>
                             </div>
                             @endif
                         </div>

@@ -59,16 +59,16 @@ class ShopPagesTest extends TestCase
     public function test_catalog_shares_category_search_and_price_order_across_views(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $id = product::where('name', 'Demo product 1')->firstOrFail()->category_id;
-        $url = "/shop?q=DEMO&category={$id}&sort=price-desc";
-        $this->get($url)->assertOk()->assertSeeInOrder(['Demo product 7', 'Demo product 4', 'Demo product 1'])
-            ->assertDontSee('Demo product 2');
+        $id = product::where('name', 'Nova 5, white')->firstOrFail()->category_id;
+        $url = "/shop?q=SILVER&category={$id}&sort=price-desc";
+        $this->get($url)->assertOk()->assertSeeInOrder(['Nova Z, silver', 'Aria S, silver'])
+            ->assertDontSee('Nova 5, white');
         $this->get($url, ['X-Catalog-View' => 'grid'])->assertOk()
-            ->assertSee('3 products')->assertDontSee('catalog-form');
-        $this->getJson($url)->assertOk()->assertJsonCount(3, 'products')
-            ->assertJsonPath('products.0.name', 'Demo product 7');
+            ->assertSee('2 products')->assertDontSee('catalog-form');
+        $this->getJson($url)->assertOk()->assertJsonCount(2, 'products')
+            ->assertJsonPath('products.0.name', 'Nova Z, silver');
         $this->getJson('/shop?sort=price-asc')->assertJsonCount(8, 'products')
-            ->assertJsonPath('products.0.name', 'Demo product 1');
+            ->assertJsonPath('products.0.name', 'Slim case bundle, navy');
     }
 
     public function test_catalog_empty_state_and_invalid_filters(): void
@@ -99,6 +99,20 @@ class ShopPagesTest extends TestCase
         $this->assertSame(2, (int) $item->fresh()->quantity);
 
         $this->get('/cart')->assertOk();
+    }
+
+    public function test_product_page_adds_the_chosen_quantity_in_one_request(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $product = product::first();
+
+        $this->postJson("/insert-Poduct/{$product->id}", ['quantity' => 3])->assertOk();
+        $this->postJson("/insert-Poduct/{$product->id}", ['quantity' => 2])->assertOk();
+        $this->assertSame(5, (int) cart_item::first()->quantity);
+
+        $this->postJson("/insert-Poduct/{$product->id}", ['quantity' => 0])->assertUnprocessable();
+        $this->postJson("/insert-Poduct/{$product->id}", ['quantity' => 'many'])->assertUnprocessable();
+        $this->assertSame(5, (int) cart_item::first()->quantity);
     }
 
     public function test_cart_item_can_be_removed(): void

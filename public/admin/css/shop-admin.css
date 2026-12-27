@@ -1,0 +1,14 @@
+/* Readable text and clear buttons on top of the Quixkit template */
+body, .table, .table td, .table th, label, .form-check-label, .content-body p, .content-body li,
+.dataTables_wrapper .dataTables_info, .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter { color: #45454f; }
+.table thead th, .content-body strong { color: #24242c; }
+.footer .copyright p { color: #5b5b66; }
+.ecom-admin-brand { display: block; padding: 0 1rem; color: #fff; font-size: 17px; font-weight: 700; white-space: nowrap; }
+.menu-toggle .ecom-admin-brand { font-size: 0; }
+.menu-toggle .ecom-admin-brand::before { content: "SA"; font-size: 15px; }
+.content-body h1.card-title { font-size: 18px; }
+.table .btn { min-width: 40px; min-height: 40px; }
+.ecom-row-actions { display: flex; gap: 8px; }
+.ecom-row-actions .btn { margin: 0 !important; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #593bdb; outline-offset: 2px; }
+.quixnav .nav-label { color: #c4c4dc; }

@@ -63,15 +63,16 @@
         return meta ? meta.getAttribute('content') : '';
     };
 
-    Ecom.addToCart = function (productId, onDone) {
+    Ecom.addToCart = function (productId, onDone, quantity) {
         $.ajax({
             url: '/insert-Poduct/' + productId,
             type: 'POST',
             headers: { 'X-CSRF-TOKEN': Ecom.cartCsrf() },
+            data: { quantity: quantity || 1 },
             dataType: 'json',
             success: function (response) {
                 Ecom.updateCartBadge();
-                Ecom.toast('Added to your cart', 'success');
+                Ecom.toast((quantity > 1 ? quantity + ' added' : 'Added') + ' to your cart', 'success');
                 if (typeof onDone === 'function') { onDone(response); }
             },
             error: function (error) {
@@ -118,6 +119,7 @@
                 var $buttons = $('.ecom-wish[data-product-id="' + productId + '"]');
                 if (button) { $buttons = $buttons.add(button); }
                 $buttons.toggleClass('is-active', !!response.added);
+                $buttons.attr('aria-pressed', response.added ? 'true' : 'false');
                 $buttons.find('i').attr('class', response.added ? 'zmdi zmdi-favorite' : 'zmdi zmdi-favorite-outline');
 
                 Ecom.toast(response.message, 'success');
@@ -128,6 +130,21 @@
             }
         });
     };
+
+    /* ---------------- Header search: click or keyboard opens it ---------------- */
+    $(function () {
+        var $wrap = $('.header-search-inner');
+        $wrap.on('click', '.search-toggle', function () {
+            $wrap.addClass('is-open');
+            $('#header-search').trigger('focus');
+        });
+        $wrap.on('keydown', function (e) {
+            if (e.key === 'Escape') { $wrap.removeClass('is-open'); $wrap.find('.search-toggle').trigger('focus'); }
+        });
+        $wrap.on('focusout', function () {
+            window.setTimeout(function () { if (!$wrap[0].contains(document.activeElement)) { $wrap.removeClass('is-open'); } }, 0);
+        });
+    });
 
     /* ---------------- Expose globally ---------------- */
     window.Ecom = Ecom;

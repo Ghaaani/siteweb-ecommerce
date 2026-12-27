@@ -12,7 +12,7 @@
                     <div class="row">
                         <div class="col-lg-12">
                             <div class="section-title text-center mb-40">
-                                <h1 class="uppercase">My account</h1>
+                                <h1>My account</h1>
                                 <p class="section-sub">Your profile and every order you have placed.</p>
                             </div>
 
@@ -23,7 +23,7 @@
                             <div class="row">
                                 <div class="col-md-4 mb-40">
                                     <div class="box-shadow p-30">
-                                        <h3 class="widget-title border-left mb-20">Profile</h3>
+                                        <h2 class="widget-title border-left mb-20">Profile</h2>
                                         <ul class="bill-address">
                                             <li><span>Name:</span> {{ $user->name }}</li>
                                             <li><span>Email:</span> {{ $user->email }}</li>
@@ -32,25 +32,25 @@
                                         </ul>
 
                                         @if ($user->isAdmin())
-                                            <a href="{{ url('/products') }}" class="button mt-20">Open admin area</a>
+                                            <a href="{{ url('/products') }}" class="ecom-cta mt-20">Open admin area</a>
                                         @endif
 
                                         <form action="{{ route('logout') }}" method="POST" class="mt-20">
                                             @csrf
-                                            <button type="submit" class="button black-bg w-100">Log out</button>
+                                            <button type="submit" class="ecom-cta ecom-cta--ink w-100">Log out</button>
                                         </form>
                                     </div>
                                 </div>
 
                                 <div class="col-md-8">
                                     <div class="box-shadow p-30">
-                                        <h3 class="widget-title border-left mb-20">Order history</h3>
+                                        <h2 class="widget-title border-left mb-20">Order history</h2>
 
                                         @if ($orders->isEmpty())
                                             <div class="empty-cart p-40 text-center">
                                                 <h3 class="mb-20">No orders yet</h3>
                                                 <p>When you place an order it will show up here.</p>
-                                                <a href="{{ url('/shop') }}" class="button mt-20">Start shopping</a>
+                                                <a href="{{ url('/shop') }}" class="ecom-cta mt-20">Start shopping</a>
                                             </div>
                                         @else
                                             <div class="table-responsive">

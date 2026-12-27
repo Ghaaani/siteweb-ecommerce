@@ -8,13 +8,13 @@
     <div class="shop-section mb-80">
         <div class="container">
             <div class="section-title text-start mb-30">
-                <h1 class="uppercase">Shop</h1>
-                <p class="section-sub">Explore the collection by category, name or price.</p>
+                <h1>All phones</h1>
+                <p class="section-sub">Search by name, filter by category or sort by price. Every filter keeps its link, so you can share the result.</p>
             </div>
             <form action="{{ url('/shop') }}" method="GET" role="search" id="catalog-form">
                 <label>Search products
                     <input type="search" id="shop-search" name="q" maxlength="150"
-                           value="{{ request('q') }}" placeholder="Name or description" autocomplete="off">
+                           value="{{ request('q') }}" placeholder="Try “silver” or “pen”" autocomplete="off">
                 </label>
                 <label>Category
                     <select name="category" id="shop-category">

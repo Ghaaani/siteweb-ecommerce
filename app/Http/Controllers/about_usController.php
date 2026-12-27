@@ -34,7 +34,8 @@ class about_usController extends Controller
      */
     public function create()
     {
-        //
+        // The list page holds the add and edit forms.
+        return redirect()->route('aboutus.index');
     }
 
     /**
@@ -56,7 +57,7 @@ class about_usController extends Controller
         $about_us->image = basename($image);
         $about_us->save();
 
-            return redirect()->back()->with('success' , 'les informations ajouter avec success!');
+            return redirect()->back()->with('success' , 'About page added.');
     }
 
     /**
@@ -64,7 +65,8 @@ class about_usController extends Controller
      */
     public function show(about_us $about_us)
     {
-        //
+        // The list page holds the add and edit forms.
+        return redirect()->route('aboutus.index');
     }
 
     /**
@@ -72,7 +74,8 @@ class about_usController extends Controller
      */
     public function edit(about_us $about_us)
     {
-        //
+        // The list page holds the add and edit forms.
+        return redirect()->route('aboutus.index');
     }
 
     /**
@@ -80,6 +83,13 @@ class about_usController extends Controller
      */
     public function update(Request $request, $about_us)
     {
+
+        $request->validate([
+            'image' => 'nullable|image|max:4096',
+            'titre' => 'required|string|max:30',
+            'sous_titre' => 'required|string|max:30',
+            'description' => 'required|string',
+        ]);
 
         if ($request->hasFile('image')) {
             // Get the uploaded file
@@ -121,7 +131,7 @@ class about_usController extends Controller
         // $about_us->description = $description;
         // $about_us->save();
 
-        return redirect()->back()->with('success' , 'les informations sauvegarder avec success!');
+        return redirect()->back()->with('success' , 'About page saved.');
     }
 
     /**
@@ -130,6 +140,6 @@ class about_usController extends Controller
     public function destroy(about_us $about_us)
     {
         $about_us->delete();
-        return redirect()->back()->with('success' , 'les informations supprimer avec success!');
+        return redirect()->back()->with('success' , 'About page deleted.');
     }
 }

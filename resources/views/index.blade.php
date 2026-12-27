@@ -1,172 +1,101 @@
 @extends('client.layouts.app')
 
 @section('title', 'Home')
-@section('meta', 'Hand-picked pieces at honest prices — free delivery on every order, paid by card or PayPal.')
+@section('meta', 'A demo phone store by Imagin Creative: free delivery on every order and a two-step checkout by card or PayPal (simulated).')
 
 @section('content')
 
-<!-- START HERO (static, single authored moment) -->
-<section class="ecom-hero section" aria-label="Welcome to the shop">
+<!-- HERO: one printed sheet of halftone dots behind the product -->
+<section class="ecom-hero" aria-labelledby="hero-title">
+    <div class="ecom-halftone" aria-hidden="true"></div>
     <div class="container">
         <div class="ecom-hero-inner">
             <div class="ecom-hero-copy">
-                <p class="ecom-hero-kicker">New season · up to 40% off</p>
-                <h1 class="ecom-hero-title ecom-rise">Beautiful pieces, honest prices</h1>
-                <p class="ecom-hero-sub ecom-rise" style="animation-delay:.12s">Hand-picked for your home or office, with free delivery on every order.
-                Checkout takes a couple of clicks with your card or PayPal.</p>
-                <div class="ecom-hero-actions ecom-rise" style="animation-delay:.24s">
-                    <a href="/shop" class="button extra-small button-black"><span class="text-uppercase">Shop now</span></a>
-                    <a href="/shop" class="ecom-hero-link">Browse the collection <i class="zmdi zmdi-long-arrow-right" aria-hidden="true"></i></a>
+                <h1 class="ecom-hero-title ecom-rise" id="hero-title">Phones, free delivery and a two&#8209;step checkout.</h1>
+                <p class="ecom-hero-sub ecom-rise">A demo store built by Imagin Creative in Fes. Pick a phone, add it to your cart and try the checkout with a test card or PayPal. Nothing is charged.</p>
+                <div class="ecom-hero-actions ecom-rise">
+                    <a href="/shop" class="ecom-cta">Browse the phones</a>
+                    <a href="#popular" class="ecom-hero-link">See popular picks</a>
                 </div>
             </div>
-            <div class="ecom-hero-media ecom-rise" style="animation-delay:.18s">
-                <img src="{{ asset('client/img/banner/1.jpg') }}" alt="A featured product from our shop"
-                    width="363" height="375" fetchpriority="high" decoding="async">
+            <div class="ecom-hero-media">
+                <img src="{{ asset('client/img/banner/1.jpg') }}" alt="Aria Slim, gold: a thin phone shown from the side and the front"
+                    width="370" height="350" fetchpriority="high" decoding="async">
             </div>
         </div>
+        <ul class="ecom-facts" aria-label="Store promises">
+            <li><i class="zmdi zmdi-truck" aria-hidden="true"></i> Free delivery on every order</li>
+            <li><i class="zmdi zmdi-card" aria-hidden="true"></i> Pay by card or PayPal</li>
+            <li><i class="zmdi zmdi-favorite-outline" aria-hidden="true"></i> Save favourites without an account</li>
+        </ul>
     </div>
 </section>
-<!-- END HERO -->
 
-<!-- START PAGE CONTENT -->
+<div id="page-content" class="page-wrapper">
 
-<section id="page-content" class="page-wrapper section">
-
-    <!-- BANNER-SECTION START -->
-    <div class="banner-section ptb-60">
+    @if($categories->isNotEmpty())
+    <section class="ecom-section" aria-labelledby="cat-title">
         <div class="container">
-            <div class="row">
-                <div class="col-lg-12 mb-30">
-                    <div class="section-title text-start">
-                        <h2 class="uppercase">Shop by category</h2>
-                        <p class="section-sub">Everything we make, sorted by the room it belongs to.</p>
-                    </div>
-                </div>
-                @foreach ($categories as $categorie)
-                <div class="col-lg-4 col-md-6">
-                    <div class="banner-item banner-2 ecom-category-card">
-                        <div class="banner-img">
-                            <a href="/shop?category={{ $categorie->id }}">
-                                <img src="{{ asset('client/img/banner/2.jpg') }}" alt="{{ $categorie->name }}" loading="lazy" decoding="async">
-                            </a>
-                        </div>
-                        <h3 class="banner-title-2"><a href="/shop?category={{ $categorie->id }}">{{ $categorie->name }}</a></h3>
-                        <div class="banner-button">
-                            <a href="/shop?category={{ $categorie->id }}">Shop now <i class="zmdi zmdi-long-arrow-right" aria-hidden="true"></i></a>
-                        </div>
-                    </div>
-                </div>
+            <div class="ecom-section-head">
+                <h2 id="cat-title">Shop by category</h2>
+                <a href="/shop" class="ecom-hero-link">All products</a>
+            </div>
+            <div class="ecom-cat-grid">
+                @foreach ($categories as $category)
+                    @php $cover = $covers[$category->id] ?? null; @endphp
+                    <a class="ecom-cat-card" href="/shop?category={{ $category->id }}">
+                        <img src="{{ $cover ? asset('storage/images/product/'.$cover->image) : asset('client/img/banner/2.jpg') }}" alt="" width="270" height="300" loading="lazy" decoding="async">
+                        <span class="ecom-cat-name">{{ $category->name }} <span aria-hidden="true">→</span></span>
+                    </a>
                 @endforeach
             </div>
         </div>
-    </div>
-    <!-- BANNER-SECTION END -->
+    </section>
+    @endif
 
-    <!-- FEATURED PRODUCT SECTION START -->
-    <div class="featured-product-section section-bg-tb pt-80 pb-55">
+    @if($products->isNotEmpty())
+    <section class="ecom-section ecom-section--tint" aria-labelledby="new-title">
         <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="section-title text-start mb-20">
-                        <h2 class="uppercase">New products</h2>
-                        <p class="section-sub">The latest pieces that just landed in the store.</p>
-                        <div class="featured-product">
-                            <div class="active-featured-product slick-arrow-2">
-                                @foreach ($products as $product)
-                                    <div class="ecom-product-card-wrap">
-                                        @include('client.partials.product-card', ['product' => $product])
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="ecom-section-head">
+                <h2 id="new-title">New in the store</h2>
+            </div>
+            <div class="ecom-product-grid">
+                @foreach ($products as $product)
+                    @include('client.partials.product-card', ['product' => $product])
+                @endforeach
             </div>
         </div>
-    </div>
-    <!-- FEATURED PRODUCT SECTION END -->
+    </section>
+    @endif
 
-    <!-- PRODUCT TAB SECTION START -->
-    <div class="product-tab-section section-bg-tb pt-80 pb-55">
+    <section class="ecom-section" id="popular" aria-labelledby="popular-title">
         <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="section-title text-start mb-40">
-                        <h2 class="uppercase">Popular list</h2>
-                        <p class="section-sub">Our most loved products right now.</p>
-                    </div>
-                </div>
-                <div class="col-lg-12">
-                    <div class="row flex-wrap">
-                        @forelse($productss as $product)
-                            <div class="col-lg-4 col-md-6">
-                                @include('client.partials.product-card', ['product' => $product])
-                            </div>
-                        @empty
-                            <div class="col-12">
-                                <div class="empty-cart box-shadow p-60 text-center">
-                                    <h3 class="mb-20">No popular products yet</h3>
-                                    <p>Mark a product as popular from the admin area to see it here.</p>
-                                </div>
-                            </div>
-                        @endforelse
-                    </div>
-                </div>
+            <div class="ecom-section-head">
+                <h2 id="popular-title">Popular picks</h2>
             </div>
-        </div>
-    </div>
-    <!-- PRODUCT TAB SECTION END -->
-
-    <!-- UP COMMING PRODUCT SECTION START -->
-    <div class="up-comming-product-section ptb-60">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-8">
-                    <div class="up-comming-pro gray-bg up-comming-pro-2 clearfix">
-                        <div class="up-comming-pro-img f-left">
-                            <a href="/shop">
-                                <img src="{{ asset('client/img/up-comming/2.jpg') }}" alt="Featured collection" loading="lazy" decoding="async">
-                            </a>
-                        </div>
-                        <div class="up-comming-pro-info f-left">
-                            <h3><a href="/shop">The whole collection, in one place</a></h3>
-                            <p>Everything in the store is picked to work together — so you can style your space in a single visit. New pieces land every week.</p>
-                            <div class="up-comming-time-2 clearfix">
-                                <a href="/shop" class="button extra-small button-black"><span class="text-uppercase">Shop the collection</span></a>
-                            </div>
-                        </div>
-                    </div>
+            @if($productss->isNotEmpty())
+                <div class="ecom-product-grid">
+                    @foreach($productss as $product)
+                        @include('client.partials.product-card', ['product' => $product])
+                    @endforeach
                 </div>
-                <div class="col-lg-4 d-block d-md-none d-lg-block">
-                    <div class="banner-item banner-1">
-                        <div class="banner-img">
-                            <a href="/shop"><img src="{{ asset('client/img/banner/1.jpg') }}" alt="A featured product from our shop" loading="lazy" decoding="async"></a>
-                        </div>
-                        <div class="banner-info">
-                            <h3><a href="/shop">Why shop with us</a></h3>
-                            <ul class="banner-featured-list">
-                                <li><i class="zmdi zmdi-check" aria-hidden="true"></i><span>Free delivery over $99</span></li>
-                                <li><i class="zmdi zmdi-check" aria-hidden="true"></i><span>30 day returns, no questions</span></li>
-                                <li><i class="zmdi zmdi-check" aria-hidden="true"></i><span>PayPal, credit or debit card</span></li>
-                                <li><i class="zmdi zmdi-check" aria-hidden="true"></i><span>Real people, real support</span></li>
-                            </ul>
-                        </div>
-                    </div>
+            @else
+                <div class="empty-cart p-60 text-center">
+                    <p class="mb-0">No popular products yet. Mark a product as popular in the admin area to show it here.</p>
                 </div>
-            </div>
+            @endif
         </div>
-    </div>
-    <!-- UP COMMING PRODUCT SECTION END -->
+    </section>
 
     <!-- NEWSLETTER SECTION START -->
-    <div class="newsletter-section section-bg-tb pt-60 pb-80">
+    <section class="newsletter-section ecom-section ecom-section--tint" aria-labelledby="newsletter-title">
         <div class="container">
             <div class="row">
                 <div class="col-lg-8 offset-lg-2">
                     <div class="newsletter">
                         <div class="newsletter-info text-center">
-                            <h2 class="newsletter-title">Join the newsletter</h2>
-                            <p>One short email when new pieces land — never spam. <br class="hidden-xs">Unsubscribe any time.</p>
+                            <h2 class="newsletter-title" id="newsletter-title">Hear when new phones arrive</h2>
+                            <p>One short email when new stock lands. Nothing else.</p>
                         </div>
                         <div class="subcribe clearfix">
                             <form action="{{ route('subscriber.store') }}" method="POST" id="newsletter-form">
@@ -182,9 +111,9 @@
                 </div>
             </div>
         </div>
-    </div>
+    </section>
     <!-- NEWSLETTER SECTION END -->
-</section>
+</div>
 <!-- END PAGE CONTENT -->
 
 <script>

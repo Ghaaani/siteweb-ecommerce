@@ -12,9 +12,10 @@
             <div class="shop-section mb-80">
                 <div class="container">
                     <div class="section-title text-start mb-30">
-                        <h1 class="uppercase">Checkout</h1>
-                        <p class="section-sub">A couple of quick steps — pay by card or PayPal.</p>
+                        <h1>Checkout</h1>
+                        <p class="section-sub">Two steps: your details, then card or PayPal.</p>
                     </div>
+                    @if($cart['items']->isNotEmpty())
                     <div class="row">
                         <div class="col-lg-2">
                             <ol class="nav cart-tab ecom-steps">
@@ -41,12 +42,12 @@
                                             <div class="ecom-field ecom-field--2">
                                                 <label for="billing-email">Email address</label>
                                                 <input type="email" id="billing-email" name="email" required autocomplete="email" spellcheck="false" inputmode="email" placeholder="you@example.com" value="{{ auth()->user()?->email }}">
-                                                <p class="ecom-field-error" id="billing-email-error" hidden>We email your receipt here — check the format, e.g. you@example.com.</p>
+                                                <p class="ecom-field-error" id="billing-email-error" hidden>Check the format, for example you@example.com.</p>
                                             </div>
 
                                             <div class="ecom-field ecom-field--2">
                                                 <label for="billing-phone">Phone <span class="ecom-optional">(optional)</span></label>
-                                                <input type="tel" id="billing-phone" name="phone" autocomplete="tel" inputmode="tel" spellcheck="false" placeholder="+1 555 010 0199">
+                                                <input type="tel" id="billing-phone" name="phone" autocomplete="tel" inputmode="tel" spellcheck="false" placeholder="+212 6 00 00 00 00">
                                                 <p class="ecom-field-error" id="billing-phone-error" hidden></p>
                                             </div>
 
@@ -61,8 +62,6 @@
                                                 <select class="custom-select" id="billing-country" name="country" required autocomplete="country-name">
                                                     <option value="" selected>Select your country</option>
                                                     <option value="Morocco">Morocco</option>
-                                                    <option value="Australia">Australia</option>
-                                                    <option value="Bangladesh">Bangladesh</option>
                                                     <option value="United States">United States</option>
                                                     <option value="United Kingdom">United Kingdom</option>
                                                 </select>
@@ -71,13 +70,13 @@
 
                                             <div class="ecom-field ecom-field--2">
                                                 <label for="billing-city">Town / city</label>
-                                                <input type="text" id="billing-city" name="city" required autocomplete="address-level2" placeholder="Portland">
+                                                <input type="text" id="billing-city" name="city" required autocomplete="address-level2" placeholder="Fes">
                                                 <p class="ecom-field-error" id="billing-city-error" hidden>Enter the town or city for delivery.</p>
                                             </div>
 
                                             <div class="ecom-field">
                                                 <label for="billing-address">Street address</label>
-                                                <textarea class="custom-textarea" id="billing-address" name="address" required autocomplete="street-address" placeholder="2210 NW Marine Dr, Apt 4"></textarea>
+                                                <textarea class="custom-textarea" id="billing-address" name="address" required autocomplete="street-address" placeholder="12 Avenue Hassan II, apartment 4"></textarea>
                                                 <p class="ecom-field-error" id="billing-address-error" hidden>Include street and apartment so the courier finds you.</p>
                                             </div>
                                         </form>
@@ -176,6 +175,13 @@
                             <!-- checkout end -->
                         </div>
                     </div>
+                    @else
+                    <div class="empty-cart p-60 text-center">
+                        <h2 class="mb-20">Your cart is empty</h2>
+                        <p class="mb-30">Add a phone to your cart first, then come back here to pay.</p>
+                        <a href="/shop" class="ecom-cta">Browse the phones</a>
+                    </div>
+                    @endif
                 </div>
             </div>
             <!-- SHOP SECTION END -->

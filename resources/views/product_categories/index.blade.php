@@ -18,7 +18,7 @@
                     <div class="col-12">
                         <div class="card">
                             <div class="card-header">
-                                <h4 class="card-title">Ajouter categorie</h4>
+                                <h1 class="card-title">Add a category</h1>
                             </div>
                             <div class="card-body">
                                 <form action="{{ route('product_categories.store')}}" method="post" class="row">
@@ -28,7 +28,7 @@
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label for="name">Titre</label>
+                                                    <label for="name">Title</label>
                                                     <input id="name" class="form-control" type="text" name="name" placeholder="">
                                                 </div>
                                             </div>
@@ -44,7 +44,7 @@
                                     </div>
 
                                     <div class="col-md-12">
-                                        <button type="submit" class="btn btn-primary">Ajouter</button>
+                                        <button type="submit" class="btn btn-primary">Add</button>
                                     </div>
                                     
                                 </form>
@@ -58,14 +58,14 @@
                     <div class="col-12">
                         <div class="card">
                             <div class="card-header">
-                                <h4 class="card-title">Datatable des categories</h4>
+                                <h2 class="card-title">Categories</h2>
                             </div>
                             <div class="card-body">
                                 <div class="table-responsive">
                                     <table id="example" class="table table-bordered display" style="min-width: 845px">
                                         <thead>
                                             <tr>
-                                                <th>Titre</th>
+                                                <th>Title</th>
                                                 <th>Description</th>
                                                 <th>Action</th>
                                             </tr>
@@ -76,14 +76,14 @@
                                                 <td>{{$categorie->name}}</td>
                                                 <td>{{$categorie->description}}</td>
                                                 <td>
-                                                    <form id="delete-form" method="post" action="{{ route('product_categories.destroy' , $categorie->id) }}">
+                                                    <form class="ecom-row-actions" method="post" action="{{ route('product_categories.destroy' , $categorie->id) }}" onsubmit="return confirm('Delete this category? This cannot be undone.')">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="button" class="btn btn-primary btn-edit mr-lg-4" data-toggle="modal" data-target="#edit{{$categorie->id}}">
-                                                            <i class="fa fa-pencil"></i>
+                                                        <button type="button" class="btn btn-primary btn-edit mr-lg-4" data-toggle="modal" data-target="#edit{{$categorie->id}}" aria-label="Edit {{ $categorie->name }}">
+                                                            <i class="fa fa-pencil" aria-hidden="true"></i>
                                                         </button>
-                                                        <button class="btn btn-danger btn-delete" type="submit" data-toggle="tooltip" data-placement="top" title="Close">
-                                                            <i class="fa fa-close"></i>
+                                                        <button class="btn btn-danger btn-delete" type="submit" aria-label="Delete {{ $categorie->name }}">
+                                                            <i class="fa fa-trash" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
                                                 </td>
@@ -95,7 +95,7 @@
                                                     <div class="modal-content">
 
                                                         <div class="modal-header">
-                                                            <h5 class="modal-title" id="edit{{$categorie->id}}Label">Modifier categorie</h5>
+                                                            <h5 class="modal-title" id="edit{{$categorie->id}}Label">Edit categorie</h5>
                                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                                                 <span aria-hidden="true">&times;</span>
                                                             </button>
@@ -108,7 +108,7 @@
 
                                                                 <div class="col-md-12">
                                                                     <div class="form-group">
-                                                                        <label for="name">Titre</label>
+                                                                        <label for="name">Title</label>
                                                                         <input id="name" class="form-control" type="text" value="{{$categorie->name}}" name="name" placeholder="">
                                                                     </div>
                                                                 </div>
@@ -123,8 +123,8 @@
                                                         </div>
                                                         
                                                         <div class="modal-footer">
-                                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
-                                                            <button type="submit" class="btn btn-primary">Sauvegarder</button>
+                                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                                            <button type="submit" class="btn btn-primary">Save</button>
                                                         </div>
 
                                                         </form>
@@ -140,16 +140,5 @@
                         </div>
                     </div>
                 </div>
-                
 
-
-
-                <script>
-                document.getElementById('delete-form').addEventListener('submit', function(event) {
-                var confirmDelete = confirm("Etes-vous sûr que vous voulez supprimer?");
-                if (!confirmDelete) {
-                    event.preventDefault();
-                }
-                });
-                </script>
 @endsection

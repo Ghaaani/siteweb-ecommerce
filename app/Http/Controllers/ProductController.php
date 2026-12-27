@@ -35,7 +35,8 @@ class ProductController extends Controller
      */
     public function create()
     {
-        //
+        // The list page holds the add and edit forms.
+        return redirect()->route('products.index');
     }
 
     /**
@@ -81,7 +82,7 @@ class ProductController extends Controller
         $product->product_list = $product_list;
         $product->save();
 
-            return redirect()->back()->with('success' , 'product ajouter avec success!');
+            return redirect()->back()->with('success' , 'Product added.');
 
 
 
@@ -94,7 +95,8 @@ class ProductController extends Controller
      */
     public function show(product $product)
     {
-        //
+        // The list page holds the add and edit forms.
+        return redirect()->route('products.index');
     }
 
     /**
@@ -102,7 +104,8 @@ class ProductController extends Controller
      */
     public function edit(product $product)
     {
-        //
+        // The list page holds the add and edit forms.
+        return redirect()->route('products.index');
     }
 
     /**
@@ -137,7 +140,7 @@ class ProductController extends Controller
         $product->category_id= $category;
         $product->save();
 
-        return redirect()->back()->with('success' , 'product modifer avec success!');
+        return redirect()->back()->with('success' , 'Product saved.');
     }
 
     /**
@@ -146,6 +149,6 @@ class ProductController extends Controller
     public function destroy(product $product)
     {
         $product->delete();
-        return redirect()->back()->with('success' , 'product supprimer avec success!');
+        return redirect()->back()->with('success' , 'Product deleted.');
     }
 }

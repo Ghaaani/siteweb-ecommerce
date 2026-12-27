@@ -1,7 +1,7 @@
 @extends('client.layouts.app')
 
 @section('title', 'Contact')
-@section('meta', 'Questions about an order, delivery or a product? Send us a message — we reply within one business day.')
+@section('meta', 'Questions about an order or a product? Send a message to the Imagin Creative demo store.')
 
 @section('content')
 
@@ -9,58 +9,42 @@
         <!-- Start page content -->
         <section id="page-content" class="page-wrapper section">
 
-            <!-- ADDRESS SECTION START -->
-            <div class="address-section mb-80">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-md-4">
-                            <div class="contact-address box-shadow">
-                                <i class="zmdi zmdi-pin" aria-hidden="true"></i>
-                                <p class="contact-address-line">2210 NW Marine Dr</p>
-                                <p class="contact-address-line">Portland, OR 97203</p>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="contact-address box-shadow">
-                                <i class="zmdi zmdi-phone" aria-hidden="true"></i>
-                                <p class="contact-address-line"><a href="tel:+15550100199">+1 555 010 0199</a></p>
-                                <p class="contact-address-line">Mon–Fri, 9am to 5pm</p>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="contact-address box-shadow">
-                                <i class="zmdi zmdi-email" aria-hidden="true"></i>
-                                <p class="contact-address-line"><a href="mailto:hello@example.com">hello@example.com</a></p>
-                                <p class="contact-address-line">We reply within one business day</p>
-                            </div>
-                        </div>
+            @php
+                $info = $contact->first();
+                $phoneHref = $info ? preg_replace('/[^0-9+]/', '', $info->number) : null;
+            @endphp
+            <div class="container">
+                <div class="section-title text-start mb-30">
+                    <h1>Contact</h1>
+                    <p class="section-sub">Questions about an order or a product? Write to us and we will answer by email.</p>
+                </div>
+                <div class="ecom-contact-grid">
+                    <ul class="ecom-contact-list">
+                        @if($info)
+                            <li><i class="zmdi zmdi-pin" aria-hidden="true"></i><span>{{ $info->adresse }}</span></li>
+                            <li><i class="zmdi zmdi-phone" aria-hidden="true"></i><a href="tel:{{ $phoneHref }}">{{ $info->number }}</a></li>
+                            <li><i class="zmdi zmdi-email" aria-hidden="true"></i><a href="mailto:{{ $info->email }}">{{ $info->email }}</a></li>
+                        @else
+                            <li>Contact details have not been added yet. Use the form and we will reply by email.</li>
+                        @endif
+                    </ul>
+                    <div class="ecom-map">
+                        <iframe title="Imagin Creative on Google Maps" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3305.958757822714!2d-5.001345625449448!3d34.04492901811847!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd9f8bea1f782563%3A0x813ed7905fe029f!2sImag&#39;in%20Creative%20%3A%20Agence%20Web%2C%20Publicit%C3%A9%20et%20Communication!5e0!3m2!1sen!2sma!4v1709370524897!5m2!1sen!2sma" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
                     </div>
                 </div>
             </div>
-            <!-- ADDRESS SECTION END -->
-
-            <!-- GOOGLE MAP SECTION START -->
-            <div class="google-map-section pr-200">
-                <div class="container-fluid ">
-                    <div class="google-map plr-185">
-                        <div id="googleMapp" >
-                            <iframe title="Our shop location on Google Maps" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3305.958757822714!2d-5.001345625449448!3d34.04492901811847!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd9f8bea1f782563%3A0x813ed7905fe029f!2sImag&#39;in%20Creative%20%3A%20Agence%20Web%2C%20Publicit%C3%A9%20et%20Communication!5e0!3m2!1sen!2sma!4v1709370524897!5m2!1sen!2sma" width="1260" height="500" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- GOOGLE MAP SECTION END -->
 
             <!-- MESSAGE BOX SECTION START -->
-            <div class="message-box-section mt--50 mb-80">
+            <div class="message-box-section mb-80">
                 <div class="container">
                     <div class="row">
                         <div class="col-lg-12">
                             <div class="message-box box-shadow white-bg">
-                                <form id="contact-form" method="POST" action="{{ route('contact.store') }}">
+                                <form id="contact-form" method="POST" action="{{ route('contact.store') }}" novalidate>
                                     @csrf
                                     <div class="row">
                                         <div class="col-lg-12">
-                                            <h1 class="blog-section-title border-left mb-30">Get in touch</h1>
+                                            <h2 class="ecom-form-title">Send a message</h2>
                                         </div>
                                         <div class="col-lg-6">
                                             <div class="ecom-field">
@@ -86,7 +70,7 @@
                                         <div class="col-lg-6">
                                             <div class="ecom-field">
                                                 <label for="con-phone">Phone <span class="ecom-optional">(optional)</span></label>
-                                                <input type="tel" id="con-phone" name="con_phone" autocomplete="tel" inputmode="tel" spellcheck="false" placeholder="+1 555 010 0199">
+                                                <input type="tel" id="con-phone" name="con_phone" autocomplete="tel" inputmode="tel" spellcheck="false" placeholder="+212 6 00 00 00 00">
                                                 <p class="ecom-field-error" id="con-phone-error" hidden></p>
                                             </div>
                                         </div>
@@ -97,8 +81,7 @@
                                                     placeholder="How can we help?"></textarea>
                                                 <p class="ecom-field-error" id="con-message-error" hidden>Give us a few words so we can help.</p>
                                             </div>
-                                            <button class="submit-btn-1 mt-30 btn-hover-1" type="submit">Send
-                                                message</button>
+                                            <button class="ecom-cta mt-20" type="submit">Send message</button>
                                         </div>
                                     </div>
                                     <p class="form-message mt-20" role="status" aria-live="polite">@if (session('success')) {{ session('success') }} @endif</p>

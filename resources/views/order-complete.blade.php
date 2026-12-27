@@ -16,8 +16,8 @@
                                     <div class="thankyou-icon mb-30">
                                         <i class="zmdi zmdi-check" aria-hidden="true"></i>
                                     </div>
-                                    <h1 class="text-black-5 mb-10">Thank you. Your order has been received.</h1>
-                                    <p class="mb-0">Order contact &mdash; <strong>{{ $checkout->email }}</strong></p>
+                                    <h1 class="mb-10">Thank you. Your order has been received.</h1>
+                                    <p class="mb-0">Order contact: <strong>{{ $checkout->email }}</strong></p>
                                 </div>
 
                                 <div class="order-info p-30 mb-10">
@@ -62,8 +62,8 @@
                                                         <td class="td-title-2">{{ $checkout->shipping > 0 ? '$' . number_format($checkout->shipping, 2) : 'Free' }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td class="td-title-1">Order total</td>
-                                                        <td class="td-title-2 order-total-price">${{ number_format($checkout->total, 2) }}</td>
+                                                        <td class="order-total">Order total</td>
+                                                        <td class="order-total-price">${{ number_format($checkout->total, 2) }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -85,7 +85,7 @@
 
                                 <div class="row mt-30">
                                     <div class="col-md-12 text-center">
-                                        <a href="/shop" class="button">Continue shopping</a>
+                                        <a href="/shop" class="ecom-cta">Continue shopping</a>
                                     </div>
                                 </div>
                             </div>

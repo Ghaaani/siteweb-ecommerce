@@ -12,23 +12,21 @@
                     <div class="row">
                         <div class="col-lg-12">
                             <div class="section-title text-center mb-40">
-                                <h1 class="uppercase">Wish list</h1>
+                                <h1>Wish list</h1>
                                 <p class="section-sub">Products you saved for later.</p>
                             </div>
 
                             @if ($products->isNotEmpty())
-                                <div class="row">
+                                <div class="ecom-product-grid">
                                     @foreach ($products as $product)
-                                        <div class="col-lg-4 col-md-6">
-                                            @include('client.partials.product-card', ['product' => $product])
-                                        </div>
+                                        @include('client.partials.product-card', ['product' => $product, 'heading' => 'h2'])
                                     @endforeach
                                 </div>
                             @else
                                 <div class="empty-cart box-shadow p-60 text-center">
-                                    <h3 class="mb-20">Your wish list is empty</h3>
+                                    <h2 class="mb-20">Your wish list is empty</h2>
                                     <p class="mb-30">Tap the heart on any product to save it here.</p>
-                                    <a href="{{ url('/shop') }}" class="button">Browse the collection</a>
+                                    <a href="{{ url('/shop') }}" class="ecom-cta">Browse the phones</a>
                                 </div>
                             @endif
                         </div>

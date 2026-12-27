@@ -13,10 +13,10 @@
             --ecom-bg: #faf8f4;
             --ecom-surface: #ffffff;
             --ecom-ink: #1b1a17;
-            --ecom-muted: #6e675c;
+            --ecom-muted: #5f584d;
             --ecom-line: #e9e2d6;
-            --ecom-primary: #2f5d50;
-            --ecom-accent: #c08552;
+            --ecom-primary: #262262;
+            --ecom-accent: #c8361f;
             --ecom-danger: #b3372f;
             --ecom-radius: 14px;
             --ecom-radius-sm: 10px;
@@ -36,9 +36,8 @@
             align-items: center;
             justify-content: center;
             padding: 32px 20px;
-            background-image:
-                radial-gradient(circle at 15% 20%, rgba(47, 93, 80, 0.10), transparent 45%),
-                radial-gradient(circle at 85% 80%, rgba(192, 133, 82, 0.14), transparent 45%);
+            background-image: radial-gradient(circle, rgba(232, 64, 48, 0.16) 0 1.3px, transparent 1.8px);
+            background-size: 12px 12px;
         }
 
         .auth-card {
@@ -65,7 +64,7 @@
             margin-bottom: 8px;
         }
 
-        .brand img { width: 42px; height: 42px; object-fit: contain; }
+        .brand img { width: 134px; height: auto; }
 
         .brand-name {
             font-size: 19px;
@@ -110,7 +109,7 @@
         input:focus {
             outline: none;
             border-color: var(--ecom-primary);
-            box-shadow: 0 0 0 4px rgba(47, 93, 80, 0.14);
+            box-shadow: 0 0 0 4px rgba(38, 34, 98, 0.16);
         }
 
         .error {
@@ -141,14 +140,14 @@
             font-weight: 600;
             padding: 14px;
             border: none;
-            border-radius: 999px;
-            background: var(--ecom-ink);
+            border-radius: 8px;
+            background: var(--ecom-accent);
             color: #fff;
             cursor: pointer;
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, box-shadow 0.25s ease;
         }
 
-        button:hover { background: var(--ecom-primary); transform: translateY(-2px); box-shadow: var(--ecom-shadow-md); }
+        button:hover { background: #a32b17; transform: translateY(-2px); box-shadow: var(--ecom-shadow-md); }
         button:active { transform: translateY(0) scale(0.98); }
 
         .links {
@@ -166,19 +165,23 @@
         .hint {
             margin-top: 22px;
             padding: 12px 14px;
-            background: rgba(47, 93, 80, 0.06);
+            background: rgba(38, 34, 98, 0.06);
             border-radius: var(--ecom-radius-sm);
             font-size: 12.5px;
             color: var(--ecom-muted);
             text-align: center;
         }
+        .links a { display: inline-flex; align-items: center; min-height: 44px; }
+        .remember { min-height: 32px; }
+        .remember input { width: 20px; height: 20px; }
+        a:focus-visible, button:focus-visible { outline: 3px solid var(--ecom-primary); outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
     </style>
 </head>
 <body>
     <main class="auth-card">
         <div class="brand">
-            <img src="{{ asset('client/img/logo/logo.png') }}" alt="{{ config('app.name') }}">
-            <span class="brand-name">{{ config('app.name') }}</span>
+            <img src="{{ asset('client/img/logo/logo.png') }}" alt="Imagin Creative">
         </div>
 
         <h1>Welcome back</h1>

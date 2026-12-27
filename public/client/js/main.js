@@ -194,6 +194,7 @@
 		scrollSpeed: 900,
 		animation: 'fade'
 	});
+	$('#scrollUp').attr('aria-label', 'Back to top');
 
 	/* ********************************************
 		7. Treeview active
@@ -285,25 +286,7 @@
 	/* ********************************************
 		12. Cart Plus Minus Button
 	******************************************** */
-    $(".cart-plus-minus").prepend('<div class="dec qtybutton">-</div>');
-    $(".cart-plus-minus").append('<div class="inc qtybutton">+</div>');
-    $(".qtybutton").on("click", function() {
-        var $button = $(this);
-        var oldValue = $button.parent().find("input").val();
-        if ($button.text() == "+") {
-            var newVal = parseFloat(oldValue) + 1;
-        } 
-        else {
-            // Don't allow decrementing below zero
-            if (oldValue > 0) {
-                var newVal = parseFloat(oldValue) - 1;
-            } 
-            else {
-                newVal = 0;
-            }
-        }
-        $button.parent().find("input").val(newVal);
-    });
+    // Quantity buttons are rendered by the Blade views; the template copy used to add a second set.
 
 	/* ********************************************
 		13. bootstrap accordion one open at a time

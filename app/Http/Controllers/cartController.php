@@ -38,6 +38,10 @@ class cartController extends Controller
      */
     public function store(Request $request, $productId)
     {
+        // One request carries the whole quantity, so parallel requests cannot lose increments.
+        $validated = $request->validate(['quantity' => 'sometimes|integer|min:1|max:99']);
+        $quantity = (int) ($validated['quantity'] ?? 1);
+
         $product = product::find($productId);
 
         if (!$product) {
@@ -47,7 +51,7 @@ class cartController extends Controller
         $item = cart_item::where('product_id', $product->id)->first();
 
         if ($item) {
-            $item->quantity = (int) $item->quantity + 1;
+            $item->quantity = (int) $item->quantity + $quantity;
             $item->prix = $product->price;
             $item->save();
         } else {
@@ -55,7 +59,7 @@ class cartController extends Controller
                 'product_id' => $product->id,
                 'name' => $product->name,
                 'prix' => $product->price,
-                'quantity' => 1,
+                'quantity' => $quantity,
             ]);
         }
 

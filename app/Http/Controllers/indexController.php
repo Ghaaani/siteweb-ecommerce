@@ -13,17 +13,20 @@ class indexController extends Controller
     public function index()
     {
         $categories = product_category::take(3)->get();
-        $products = product::take(4)->get();
+        // One real product photo per category card, instead of the same banner for all.
+        $covers = product::whereIn('category_id', $categories->pluck('id'))->whereNotNull('image')
+            ->orderBy('id')->get()->unique('category_id')->keyBy('category_id');
+        $products = product::latest('id')->take(4)->get();
         $number = cart_item::all();
         $carts = cart_item::latest()->take(2)->get();
 
-        $productss = product::where('product_list', 'Popular Product')->get();
+        $productss = product::where('product_list', 'Popular Product')->take(4)->get();
 
         if (request()->expectsJson()) {
             return response()->json(['products' => $productss]);
         }
 
-        return view('index', compact('categories', 'products', 'carts', 'number', 'productss'))->with(request()->input('page'));
+        return view('index', compact('categories', 'covers', 'products', 'carts', 'number', 'productss'))->with(request()->input('page'));
     }
 
     public function removeProduct($id)

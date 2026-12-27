@@ -6,7 +6,7 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h4 class="card-title">Order #{{ $order->id }}</h4>
+                <h1 class="card-title">Order #{{ $order->id }}</h1>
             </div>
             <div class="card-body">
                 <div class="row">

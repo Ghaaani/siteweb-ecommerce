@@ -15,7 +15,7 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h4 class="card-title">Orders</h4>
+                <h1 class="card-title">Orders</h1>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
@@ -47,8 +47,8 @@
                                     <td>${{ number_format($order->total, 2) }}</td>
                                     <td>{{ $order->created_at->format('d/m/Y H:i') }}</td>
                                     <td>
-                                        <a href="{{ route('orders.show', $order->id) }}" class="btn btn-primary btn-sm">
-                                            <i class="fa fa-eye"></i>
+                                        <a href="{{ route('orders.show', $order->id) }}" class="btn btn-primary btn-sm" aria-label="View order {{ $order->id }}">
+                                            <i class="fa fa-eye" aria-hidden="true"></i>
                                         </a>
                                     </td>
                                 </tr>

@@ -56,13 +56,13 @@ class contactController extends Controller
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Thanks, ' . $validated['con_name'] . '. Your message reached us — we usually reply within one business day.',
+                'message' => 'Thanks, ' . $validated['con_name'] . '. Your message reached us and we will answer by email.',
             ]);
         }
 
         return redirect()
             ->route('contact.index', ['#contact-form'])
-            ->with('success', 'Thanks, ' . $validated['con_name'] . '. Your message reached us — we usually reply within one business day.');
+            ->with('success', 'Thanks, ' . $validated['con_name'] . '. Your message reached us and we will answer by email.');
     }
 
     /**

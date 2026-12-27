@@ -24,4 +24,9 @@ class product extends Model
         'product_list'
 
     ];
+
+    public function category()
+    {
+        return $this->belongsTo(product_category::class, 'category_id');
+    }
 }
